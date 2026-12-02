@@ -60,8 +60,7 @@ end
 
 --- Resolves semantic icon vector or texture configuration.
 local function createStatusIcon(self, parent, toastType, customIcon, size, color)
-    local container = CreateFrame("Frame", nil, parent)
-    container:SetSize(size, size)
+    local container = self:acquireElement("Frame", parent, { width = size, height = size })
 
     if customIcon then
         local texture = container:CreateTexture(nil, "ARTWORK")
@@ -268,12 +267,16 @@ function Context:createToast(options)
     if not titleText or titleText == "" then
         titleText = resolveCallerAddonTitle(self)
     end
-    local title = toast:CreateFontString(nil, "OVERLAY", options.titleFont or styles.fonts.text or "GameFontNormal")
+    local title = self:acquireElement("FontString", toast, {
+        drawLayer = "OVERLAY",
+        fontObject = options.titleFont or styles.fonts.text or "GameFontNormal",
+    })
     local defaultFontFile = (GameFontNormal and GameFontNormal.GetFont and select(1, GameFontNormal:GetFont())) or "Fonts\\FRIZQT__.TTF"
-    local tFontFile, tFontSize, tFontFlags = title:GetFont()
+    local tFontFile, _, tFontFlags = title:GetFont()
     tFontFile = tFontFile or defaultFontFile
-    tFontSize = (tFontSize and tFontSize > 0 and tFontSize or 12) + 2
-    title:SetFont(tFontFile, options.titleFontSize or tFontSize, tFontFlags or "")
+    local tFontSize = options.titleFontSize or (styles.fontSizes and styles.fontSizes.label)
+    assert(type(tFontSize) == "number", "AscensionFactory: styles.fontSizes.label is required")
+    title:SetFont(tFontFile, tFontSize, tFontFlags or "")
     title:SetPoint("TOPLEFT", toast, "TOPLEFT", iconOffset, -padding)
     title:SetPoint("TOPRIGHT", closeBtn, "TOPLEFT", -4, 0)
     title:SetJustifyH("LEFT")
@@ -288,11 +291,15 @@ function Context:createToast(options)
 
     -- 3.5 MESSAGE FONTSTRING (Multiline)
     local messageText = options.message or ""
-    local message = toast:CreateFontString(nil, "OVERLAY", options.messageFont or "GameFontHighlightSmall")
-    local mFontFile, mFontSize, mFontFlags = message:GetFont()
+    local message = self:acquireElement("FontString", toast, {
+        drawLayer = "OVERLAY",
+        fontObject = options.messageFont or "GameFontHighlightSmall",
+    })
+    local mFontFile, _, mFontFlags = message:GetFont()
     mFontFile = mFontFile or defaultFontFile
-    mFontSize = (mFontSize and mFontSize > 0 and mFontSize or 10) + 2
-    message:SetFont(mFontFile, options.messageFontSize or mFontSize, mFontFlags or "")
+    local mFontSize = options.messageFontSize or (styles.fontSizes and styles.fontSizes.paragraph)
+    assert(type(mFontSize) == "number", "AscensionFactory: styles.fontSizes.paragraph is required")
+    message:SetFont(mFontFile, mFontSize, mFontFlags or "")
     message:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -4)
     message:SetPoint("TOPRIGHT", closeBtn, "TOPLEFT", -4, 0)
     message:SetJustifyH("LEFT")
@@ -331,7 +338,7 @@ function Context:createToast(options)
 
     -- 3.7 OPTIONAL PROGRESS BAR (COUNTDOWN)
     if options.showProgress then
-        local pBar = CreateFrame("StatusBar", nil, toast)
+        local pBar = self:acquireElement("StatusBar", toast, { height = 2 })
         pBar:SetHeight(2)
         pBar:SetPoint("BOTTOMLEFT", toast, "BOTTOMLEFT", 2, 2)
         pBar:SetPoint("BOTTOMRIGHT", toast, "BOTTOMRIGHT", -2, 2)

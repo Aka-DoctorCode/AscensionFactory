@@ -16,30 +16,6 @@ if not AscensionFactory then return end
 local uiContext = AscensionFactory:createContext()
 local styles = uiContext.styles
 
-do
-    local rawCreateIconBtn = uiContext.createIconButton
-    local rawCreateBtn = uiContext.createButton
-    local rawCreateInput = uiContext.createInputField
-    local rawCreateSlider = uiContext.createSlider
-
-    uiContext.createIconButton = function(self, opts)
-        if type(opts) == "table" and opts.tooltip == nil then opts.tooltip = "" end
-        return rawCreateIconBtn(self, opts)
-    end
-    uiContext.createButton = function(self, opts)
-        if type(opts) == "table" and opts.tooltip == nil then opts.tooltip = "" end
-        return rawCreateBtn(self, opts)
-    end
-    uiContext.createInputField = function(self, opts)
-        if type(opts) == "table" and opts.tooltip == nil then opts.tooltip = "" end
-        return rawCreateInput(self, opts)
-    end
-    uiContext.createSlider = function(self, opts)
-        if type(opts) == "table" and opts.tooltip == nil then opts.tooltip = "" end
-        return rawCreateSlider(self, opts)
-    end
-end
-
 -------------------------------------------------------------------------------
 -- PALETTE MENU LOGIC
 -------------------------------------------------------------------------------
@@ -83,30 +59,34 @@ local function createPaletteFrame(parent)
 
     -- Header
     local _, headerY = uiContext:createHeader({
-            name = "AscensionExample_Header_1",
-            wordWrap = true,
+        name = "AscensionExample_Header_1",
+        wordWrap = true,
         parent = paletteFrame,
         text = "Global Palette",
         xOffset = 12,
         yOffset = -12,
-        fontSize = 18
     })
 
     -- Scrollable Container filling the palette frame
-    local scrollContainer = CreateFrame("Frame", nil, paletteFrame)
+    local scrollContainer = uiContext:createFrame({
+        name = "AscensionFactoryPaletteScrollContainer",
+        parent = paletteFrame,
+        width = frameWidth - 12,
+        height = frameHeight - 40,
+        borderColor = { 0, 0, 0, 0 },
+        backgroundColor = { 0, 0, 0, 0 },
+    })
+    scrollContainer:ClearAllPoints()
     scrollContainer:SetPoint("TOPLEFT", paletteFrame, "TOPLEFT", 6, headerY - 6)
     scrollContainer:SetPoint("BOTTOMRIGHT", paletteFrame, "BOTTOMRIGHT", -6, 8)
 
-    local _, scrollContent, scrollbar = AscensionFactory.UX:makeScrollable(scrollContainer, {
-        uiContext = uiContext,
-        scrollBarWidth = 10,
-        scrollBarGap = 2,
-        thumbShape = "capsule",
-        step = 28,
-        bottomPadding = 12
+    local paletteLayout = uiContext:createLayoutModel(scrollContainer, {
+        scrollable = true,
+        verticalGap = 6,
+        scrollStep = 28,
+        bottomPadding = 12,
     })
 
-    local currentY = -6
     local colorKeys = {}
     if styles and styles.colors then
         for key in pairs(styles.colors) do
@@ -118,38 +98,16 @@ local function createPaletteFrame(parent)
     for _, key in ipairs(colorKeys) do
         local color = styles.colors[key]
         if color then
-            local row = CreateFrame("Frame", nil, scrollContent)
-            row:SetSize(frameWidth - 30, 24)
-            row:SetPoint("TOPLEFT", scrollContent, "TOPLEFT", 4, currentY)
-
-            -- Visual Swatch with border
-            local colorSwatch = CreateFrame("Frame", nil, row)
-            colorSwatch:SetSize(18, 18)
-            colorSwatch:SetPoint("LEFT", row, "LEFT", 2, 0)
-
-            local swatchBorder = colorSwatch:CreateTexture(nil, "BACKGROUND")
-            swatchBorder:SetAllPoints()
-            swatchBorder:SetColorTexture(unpack(styles.colors.border))
-
-            local swatchTexture = colorSwatch:CreateTexture(nil, "ARTWORK")
-            swatchTexture:SetPoint("TOPLEFT", colorSwatch, "TOPLEFT", 1, -1)
-            swatchTexture:SetPoint("BOTTOMRIGHT", colorSwatch, "BOTTOMRIGHT", -1, 1)
-            swatchTexture:SetColorTexture(unpack(color))
-
-            local colorLabel = row:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-            colorLabel:SetPoint("LEFT", colorSwatch, "RIGHT", 8, 0)
-            colorLabel:SetPoint("RIGHT", row, "RIGHT", -2, 0)
-            colorLabel:SetJustifyH("LEFT")
-            colorLabel:SetText(key)
-
-            currentY = currentY - 26
+            paletteLayout:colorPicker("AscensionFactoryPaletteSwatch_" .. key, {
+                text = key,
+                color = color,
+                readOnly = true,
+                tooltip = "",
+            })
         end
     end
 
-    scrollContent:SetHeight(math.abs(currentY) + 12)
-    if scrollContainer.updateScrollRange then
-        scrollContainer:updateScrollRange()
-    end
+    paletteLayout:updateScrollRangeIfAvailable()
 
     return paletteFrame
 end
@@ -159,6 +117,14 @@ end
 -------------------------------------------------------------------------------
 --- Orchestrates the creation of the entire UI component gallery.
 local function createMockUi()
+    if _G["AscensionFactoryMockFrame"] then
+        _G["AscensionFactoryMockFrame"]:Show()
+        if _G["AscensionFactoryPaletteFrame"] and _G["AscensionFactoryPaletteFrame"]:GetParent() == _G["AscensionFactoryMockFrame"] then
+            _G["AscensionFactoryPaletteFrame"]:Show()
+        end
+        return
+    end
+
     local frame = uiContext:createMainFrame({
         name = "AscensionFactoryMockFrame",
         parent = UIParent,
@@ -171,13 +137,12 @@ local function createMockUi()
         minHeight = 200,
     })
     local header, nextY = uiContext:createHeader({
-            name = "AscensionExample_Header_2",
-            wordWrap = true,
+        name = "AscensionExample_Header_2",
+        wordWrap = true,
         parent = frame,
         text = "Ascension Factory",
         xOffset = 10,
         yOffset = -10,
-        fontSize = 34,
         spaceBelow = 4,
     })
 
@@ -188,7 +153,7 @@ local function createMockUi()
         startY = nextY,
         initialIndex = 1,
         sidebarWidth = 160,
-        tabs = { "Framing", "Text", "Buttons", "Inputs", "Sliders", "Steppers", "Dropdowns", "Scrollable", "Tooltips & Menus", "Toasts", "Color Picker" }
+        tabs = { "Framing", "Text", "Buttons", "Inputs", "Sliders", "Steppers", "Dropdowns", "Scrollable", "Tooltips & Menus", "Toasts", "Color Picker", "Accordion", "Profiles" }
     })
 
     -- Intro Panel
@@ -203,13 +168,11 @@ local function createMockUi()
         text = "The main window enclosing this interface is an example of the Frame builder from 01Frame.lua. The sidebar navigation on the left, along with the dynamic panels you are currently viewing, demonstrates the TabbedInterface builder from 02TabbedInterface.lua.",
         xOffset = 10,
         rightOffset = -10,
-        fontSize = 24,
     })
     introLayout:paragraph("AscensionExample_Paragraph_2", {
         text = "Below is an example of the TwoColumnInterface component, which splits the layout evenly.",
         xOffset = 10,
         rightOffset = -10,
-        fontSize = 16,
     })
     introLayout:row({
         name = "MockUITwoColumn",
@@ -225,7 +188,6 @@ local function createMockUi()
                         text = "This is the left column. It takes up half the width minus a small gap.",
                         xOffset = 10,
                         rightOffset = -10,
-                        fontSize = 16,
                     })
                 end,
             },
@@ -236,7 +198,6 @@ local function createMockUi()
                         text = "This is the right column. It sits exactly 10 pixels away from the left column.",
                         xOffset = 10,
                         rightOffset = -10,
-                        fontSize = 16,
                     })
                 end,
             },
@@ -260,7 +221,6 @@ local function createMockUi()
         text = "Paragraph Text: Used for long descriptions or explanations like this one. It handles wrapping and smaller font size.",
         xOffset = 10,
         rightOffset = -10,
-        fontSize = 16,
     })
 
     -- Buttons Panel
@@ -280,22 +240,20 @@ local function createMockUi()
         columns = {
             {
                 populate = function(col)
-                    col:button("MockUIExampleBtn", { text = "Enabled Button", width = 180, height = 40, tooltip = "" })
-                    local disabledButton = col:button("MockUIDisabledBtn", { text = "Disabled Button", width = 180, height = 30, tooltip = "" })
+                    col:button("MockUIExampleBtn", { text = "Enabled Button", width = 180, tooltip = "" })
+                    local disabledButton = col:button("MockUIDisabledBtn", { text = "Disabled Button", width = 180, tooltip = "" })
                     disabledButton:Disable()
 
                     col:label("AscensionExample_Label_2", "Toggle Button", { wordWrap = true, elasticWidth = true })
                     col:toggle("MockUIExampleToggle", {
                         tooltip = "",
-                        width = 50,
-                        height = 24,
                         getter = function() return false end,
                         setter = function(state) end,
                     })
 
                     col:label("AscensionExample_Label_3", "Checkbox Component", { wordWrap = true, elasticWidth = true })
-                    col:checkbox("MockUIExampleCheckbox", { text = "Enable Auto Target", width = 180, height = 25, checked = true, tooltip = "" })
-                    local disabledCheckbox = col:checkbox("MockUIDisabledCheckbox", { text = "Locked Feature", width = 180, height = 25, checked = true, tooltip = "" })
+                    col:checkbox("MockUIExampleCheckbox", { text = "Enable Auto Target", width = 180, checked = true, tooltip = "" })
+                    local disabledCheckbox = col:checkbox("MockUIDisabledCheckbox", { text = "Locked Feature", width = 180, checked = true, tooltip = "" })
                     disabledCheckbox:Disable()
 
                     col:label("AscensionExample_Label_4", "Dialog Actions", { wordWrap = true, elasticWidth = true })
@@ -337,7 +295,6 @@ local function createMockUi()
                             parent = col.currentParent,
                             name = info[3],
                             iconType = info[4],
-                            size = 30,
                         }))
                     end
                 end,
@@ -363,13 +320,13 @@ local function createMockUi()
             {
                 populate = function(col)
                     col:label("AscensionExample_Label_11", "Single-Line Input (with placeholder)", { wordWrap = true, elasticWidth = true })
-                    col:inputField("MockUIStandardInput", { width = 240, height = 26, placeholder = "Enter character name...", tooltip = "" })
+                    col:inputField("MockUIStandardInput", { width = 240, placeholder = "Enter character name...", tooltip = "" })
 
                     col:label("AscensionExample_Label_12", "With Clear Button", { wordWrap = true, elasticWidth = true })
-                    col:inputField("MockUIClearInput", { width = 240, height = 26, text = "Pre-filled Search Query", showClear = true, tooltip = "" })
+                    col:inputField("MockUIClearInput", { width = 240, text = "Pre-filled Search Query", showClear = true, tooltip = "" })
 
                     col:label("AscensionExample_Label_13", "Numeric Only Input (Max 4 digits)", { wordWrap = true, elasticWidth = true })
-                    col:inputField("MockUINumericInput", { width = 120, height = 26, numeric = true, maxLetters = 4, placeholder = "9999", tooltip = "" })
+                    col:inputField("MockUINumericInput", { width = 120, numeric = true, maxLetters = 4, placeholder = "9999", tooltip = "" })
                 end,
             },
             {
@@ -412,7 +369,6 @@ local function createMockUi()
                         tooltip = "",
                         orientation = "HORIZONTAL",
                         length = 260,
-                        height = 16,
                         minValue = 0,
                         maxValue = 100,
                         step = 1,
@@ -427,7 +383,6 @@ local function createMockUi()
                         tooltip = "",
                         orientation = "HORIZONTAL",
                         length = 260,
-                        height = 16,
                         minValue = 0,
                         maxValue = 100,
                         step = 5,
@@ -443,7 +398,6 @@ local function createMockUi()
                         tooltip = "",
                         orientation = "HORIZONTAL",
                         length = 260,
-                        height = 16,
                         minValue = 1,
                         maxValue = 10,
                         step = 1,
@@ -458,7 +412,6 @@ local function createMockUi()
                     col:sliderWithStepper("MockUIHorizontalSliderWithStepper", {
                         tooltip = "",
                         length = 260,
-                        height = 14,
                         minValue = 0,
                         maxValue = 100,
                         step = 1,
@@ -484,7 +437,6 @@ local function createMockUi()
                                         tooltip = "",
                                         orientation = "VERTICAL",
                                         length = 200,
-                                        width = 14,
                                         minValue = 0,
                                         maxValue = 100,
                                         step = 5,
@@ -499,7 +451,6 @@ local function createMockUi()
                                         tooltip = "",
                                         orientation = "VERTICAL",
                                         length = 200,
-                                        width = 14,
                                         minValue = 0,
                                         maxValue = 100,
                                         step = 1,
@@ -534,19 +485,19 @@ local function createMockUi()
             {
                 populate = function(col)
                     col:label("AscensionExample_Label_22", "Standard Stepper (0 - 100, Step 1)", { wordWrap = true, elasticWidth = true })
-                    col:stepper("MockUIStandardStepper", { tooltip = "", width = 140, height = 26, minValue = 0, maxValue = 100, step = 1, value = 10 })
+                    col:stepper("MockUIStandardStepper", { tooltip = "", width = 185, minValue = 0, maxValue = 100, step = 1, value = 10 })
 
                     col:label("AscensionExample_Label_23", "Clamped Low Range (1 - 5)", { wordWrap = true, elasticWidth = true })
-                    col:stepper("MockUIClampedStepper", { tooltip = "", width = 120, height = 26, minValue = 1, maxValue = 5, step = 1, value = 1 })
+                    col:stepper("MockUIClampedStepper", { tooltip = "", width = 185, minValue = 1, maxValue = 5, step = 1, value = 1 })
                 end,
             },
             {
                 populate = function(col)
                     col:label("AscensionExample_Label_24", "Decimal Stepper (0.0 - 10.0, Step 0.5)", { wordWrap = true, elasticWidth = true })
-                    col:stepper("MockUIDecimalStepper", { tooltip = "", width = 140, height = 26, minValue = 0.0, maxValue = 10.0, step = 0.5, decimals = 1, value = 2.5 })
+                    col:stepper("MockUIDecimalStepper", { tooltip = "", width = 185, minValue = 0.0, maxValue = 10.0, step = 0.5, decimals = 1, value = 2.5 })
 
                     col:label("AscensionExample_Label_25", "Range with Negatives (-50 to +50)", { wordWrap = true, elasticWidth = true })
-                    col:stepper("MockUINegativeStepper", { tooltip = "", width = 140, height = 26, minValue = -50, maxValue = 50, step = 10, value = 0, allowNegative = true })
+                    col:stepper("MockUINegativeStepper", { tooltip = "", width = 185, minValue = -50, maxValue = 50, step = 10, value = 0, allowNegative = true })
                 end,
             },
         },
@@ -567,7 +518,6 @@ local function createMockUi()
             text = "Interactive dropdown menus featuring scrollable option lists with 09Slider integration, procedural arrow icons, and automatic outside-click dismissal.",
             xOffset = 10,
             rightOffset = -10,
-            fontSize = 14,
         })
         dropdownLayout:row({
             name = "MockUIDropdownColumns",
@@ -583,7 +533,6 @@ local function createMockUi()
                         col:dropdown("MockUISimpleDropdown", {
                             tooltip = "",
                             width = 200,
-                            height = 26,
                             options = { "Combat", "Stealth", "Exploration", "Social", "Crafting" },
                             defaultValue = "Combat",
                             onValueChanged = function(dropdown, val)
@@ -608,7 +557,6 @@ local function createMockUi()
                         end
                         col:dropdown("MockUIScrollableDropdown", {
                             width = 220,
-                            height = 26,
                             options = longOptions,
                             defaultValue = 1,
                             maxVisibleItems = 6,
@@ -639,7 +587,6 @@ local function createMockUi()
             text = "Any container can be converted into a scrollable viewport via LayoutModel ({ scrollable = true }). It embeds UX:makeScrollable and automatically recalculates canvas height and scroll range as elements stack or resize.",
             xOffset = 10,
             rightOffset = -10,
-            fontSize = 14,
         })
 
         local scrollContainer = uiContext:createFrame({
@@ -671,14 +618,12 @@ local function createMockUi()
             local titleLbl = scrollInnerLayout:label("AscensionFactoryMockScrollTitle_" .. idSuffix, titleText, {
                 wordWrap = true,
                 elasticWidth = true,
-                fontSize = 15,
             })
             if titleLbl and accentColor then
                 titleLbl:SetTextColor(unpack(accentColor))
             end
             local descPara = scrollInnerLayout:paragraph("AscensionFactoryMockScrollDesc_" .. idSuffix, {
                 text = descText,
-                fontSize = 12,
             })
             scrollInnerLayout:endSection()
 
@@ -792,7 +737,6 @@ local function createMockUi()
             text = "11Tooltip provides rich cyberpunk tooltips with glowing headers and body text. 13ContextMenu provides right-click menus at cursor coordinates with outside-click dismissal.",
             xOffset = 10,
             rightOffset = -10,
-            fontSize = 14,
         })
         tooltipsLayout:row({
             name = "MockUITooltipColumns",
@@ -805,8 +749,9 @@ local function createMockUi()
                     populate = function(col)
                         col:label("AscensionExample_Label_29", "Cyberpunk Tooltips (Hover to test):", { wordWrap = true, elasticWidth = true })
                         col:button("AscensionFactoryMockRichTooltipBtn", {
-                            width = 240,
-                            height = 32,
+                            fluidWidth = true,
+                            rightOffset = -10,
+                            gap = 8,
                             text = "Hover for Rich Tooltip",
                             tooltip = {
                                 title = "Neural Calibration",
@@ -814,8 +759,9 @@ local function createMockUi()
                             },
                         })
                         col:button("AscensionFactoryMockSimpleTooltipBtn", {
-                            width = 240,
-                            height = 32,
+                            fluidWidth = true,
+                            rightOffset = -10,
+                            gap = 8,
                             text = "Hover for String Tooltip",
                             tooltip = "Compact single-string Obsidian tooltip format.",
                         })
@@ -837,48 +783,65 @@ local function createMockUi()
                         contextDemoCard.fluidWidth = true
                         contextDemoCard.fluidRightOffset = 10
                         contextDemoCard:EnableMouse(true)
-                        col:add(contextDemoCard)
+                        col:add(contextDemoCard, { gap = 8 })
+
+                        local cardLayout = uiContext:createLayoutModel(contextDemoCard, {
+                            verticalGap = 8,
+                            startY = 12,
+                            bottomPadding = 12,
+                            onContainerResized = function(_, newH)
+                                if type(newH) == "number" and newH > 0 then
+                                    local paddedH = newH + 12
+                                    contextDemoCard:SetHeight(paddedH)
+                                    if col.onChildResized then
+                                        col:onChildResized(contextDemoCard, paddedH)
+                                    end
+                                end
+                            end,
+                        })
+
+                        local cardTitle = cardLayout:label("AscensionExample_CardTitle", "Tactical Node #04 [ONLINE]", {
+                                        xOffset = 30,
+                            rightOffset = -14,
+                            wordWrap = true,
+                            elasticWidth = true,
+                            color = styles.colors.white,
+                        })
 
                         local statusDot = contextDemoCard:CreateTexture(nil, "OVERLAY")
                         statusDot:SetSize(8, 8)
-                        statusDot:SetPoint("TOPLEFT", contextDemoCard, "TOPLEFT", 14, -14)
+                        statusDot:SetPoint("RIGHT", cardTitle, "LEFT", -8, 0)
                         statusDot:SetColorTexture(unpack(styles.colors.neonGreen))
 
-                        local cardTitle = contextDemoCard:CreateFontString(nil, "OVERLAY", "GameFontHighlightLarge")
-                        cardTitle:SetPoint("LEFT", statusDot, "RIGHT", 8, 0)
-                        cardTitle:SetText("Tactical Node #04 [ONLINE]")
-                        cardTitle:SetTextColor(unpack(styles.colors.white))
-
-                        local cardDesc = contextDemoCard:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-                        cardDesc:SetPoint("TOPLEFT", contextDemoCard, "TOPLEFT", 14, -36)
-                        cardDesc:SetPoint("RIGHT", contextDemoCard, "RIGHT", -14, 0)
-                        cardDesc:SetJustifyH("LEFT")
-                        cardDesc:SetText("Right-click anywhere on this card or click the button below to trigger the context menu.")
-                        cardDesc:SetTextColor(unpack(styles.colors.white))
-
-                        local feedbackLabel = col:label("AscensionExample_Label_31", "Last Action: (None yet - open menu and click an option)", {
-                            wordWrap = true,
-                            elasticWidth = true,
-                            fontSize = 13,
+                        cardLayout:paragraph("AscensionExample_CardDesc", {
+                            text = "Right-click anywhere on this card or click the button below to trigger the context menu.",
+                            xOffset = 14,
+                            rightOffset = -14,
+                            color = styles.colors.white,
                         })
 
-                        local demoConfig = { locked = false, point = "CENTER", x = 0, y = 0 }
+                        local feedbackLabel
+
                         local function openDemoMenu()
                             AscensionFactory.UX:showContextMenu(contextDemoCard, {
                                 {
                                     text = "Calibrate Frequency",
                                     tooltip = "",
                                     onClick = function()
-                                        feedbackLabel:SetText("Last Action: [ Calibrate Frequency executed ]")
-                                        feedbackLabel:SetTextColor(unpack(styles.colors.primaryHover))
+                                        if feedbackLabel then
+                                            feedbackLabel:SetText("Last Action: [ Calibrate Frequency executed ]")
+                                            feedbackLabel:SetTextColor(unpack(styles.colors.primaryHover))
+                                        end
                                     end,
                                 },
                                 {
                                     text = "Purge Node Cache",
                                     tooltip = "",
                                     onClick = function()
-                                        feedbackLabel:SetText("Last Action: [ Node Cache Purged ]")
-                                        feedbackLabel:SetTextColor(unpack(styles.colors.primaryHover))
+                                        if feedbackLabel then
+                                            feedbackLabel:SetText("Last Action: [ Node Cache Purged ]")
+                                            feedbackLabel:SetTextColor(unpack(styles.colors.primaryHover))
+                                        end
                                     end,
                                 },
                                 { text = "---" },
@@ -886,36 +849,46 @@ local function createMockUi()
                                     text = "Run Self-Diagnostics",
                                     tooltip = "",
                                     onClick = function()
-                                        feedbackLabel:SetText("Last Action: [ Diagnostics 100% OK ]")
-                                        feedbackLabel:SetTextColor(unpack(styles.colors.neonGreen))
+                                        if feedbackLabel then
+                                            feedbackLabel:SetText("Last Action: [ Diagnostics 100% OK ]")
+                                            feedbackLabel:SetTextColor(unpack(styles.colors.neonGreen))
+                                        end
                                     end,
                                 },
                                 {
                                     text = "Toggle Stealth Shield",
                                     tooltip = "",
                                     onClick = function()
-                                        feedbackLabel:SetText("Last Action: [ Stealth Shield Toggled ]")
-                                        feedbackLabel:SetTextColor(unpack(styles.colors.neonGreen))
+                                        if feedbackLabel then
+                                            feedbackLabel:SetText("Last Action: [ Stealth Shield Toggled ]")
+                                            feedbackLabel:SetTextColor(unpack(styles.colors.neonGreen))
+                                        end
                                     end,
                                 },
-                            }, demoConfig)
+                            })
                         end
 
-                        uiContext:createButton({
-                            name = "AscensionFactoryMockOpenContextMenuBtn",
-                            parent = contextDemoCard,
-                            width = 175,
-                            height = 26,
-                            text = "Open Context Menu ▾",
-                            point = "BOTTOMLEFT",
-                            relativeTo = contextDemoCard,
-                            relativePoint = "BOTTOMLEFT",
+                        cardLayout:button("AscensionFactoryMockOpenContextMenuBtn", {
+                            fluidWidth = true,
                             xOffset = 14,
-                            yOffset = 12,
+                            rightOffset = -14,
+                            gap = 10,
+                            text = "Open Context Menu",
                             onClick = function()
                                 openDemoMenu()
                             end,
                             tooltip = "",
+                        })
+
+                        cardLayout:recalculateAccumulatedHeight()
+                        local initialCardH = cardLayout.accumulatedHeight + 12
+                        contextDemoCard:SetHeight(initialCardH)
+                        col:onChildResized(contextDemoCard, initialCardH)
+
+                        feedbackLabel = col:label("AscensionExample_Label_31", "Last Action: (None yet - open menu and click an option)", {
+                            wordWrap = true,
+                            elasticWidth = true,
+                            gap = 8,
                         })
 
                         contextDemoCard:SetScript("OnMouseUp", function(self, button)
@@ -944,7 +917,6 @@ local function createMockUi()
             text = "14Toast provides an Obsidian Cyberpunk HUD notification system with auto-dismiss timers, smooth fade animations, hover-to-pause, and FIFO queueing. Test each variant below to see when and why to use it:",
             xOffset = 10,
             rightOffset = -10,
-            fontSize = 14,
         })
         toastsLayout:row({
             name = "MockUIToastColumns",
@@ -959,11 +931,9 @@ local function createMockUi()
                         col:paragraph("AscensionExample_ToastColDesc_Standard", {
                             text = "Read-only notifications. Hovering pauses the timer and X closes them, but clicking the toast body does nothing.",
                             rightOffset = -10,
-                            fontSize = 12,
-                        })
+                                    })
                         col:button("AscensionFactoryMockTriggerBaseToastBtn", {
                             width = 240,
-                            height = 32,
                             text = "Trigger Base Toast (Default)",
                             tooltip = "Default toast (no type). Best for neutral system notices or background updates.",
                             onClick = function()
@@ -977,12 +947,10 @@ local function createMockUi()
                         col:paragraph("AscensionExample_ToastDesc_Base", {
                             text = "|cffB0B8C4Base / Default:|r Use for neutral system messages, general announcements, or passive status updates with no urgency.",
                             rightOffset = -10,
-                            fontSize = 12,
-                        })
+                                    })
 
                         col:button("AscensionFactoryMockTriggerVectorToastBtn", {
                             width = 240,
-                            height = 32,
                             text = "Trigger Success Toast (Vector)",
                             tooltip = "type = 'success'. Shows a green checkmark for completed actions.",
                             onClick = function()
@@ -997,12 +965,10 @@ local function createMockUi()
                         col:paragraph("AscensionExample_ToastDesc_Success", {
                             text = "|cff00FF88Success:|r Use to confirm completed actions—saved profiles, synced data, exports, or successful operations.",
                             rightOffset = -10,
-                            fontSize = 12,
-                        })
+                                    })
 
                         col:button("AscensionFactoryMockTriggerProgressToastBtn", {
                             width = 240,
-                            height = 32,
                             text = "Trigger Warning Toast (Progress)",
                             tooltip = "type = 'warning' + showProgress = true. Highlights timed cautions or expiring states.",
                             onClick = function()
@@ -1018,8 +984,7 @@ local function createMockUi()
                         col:paragraph("AscensionExample_ToastDesc_Warning", {
                             text = "|cffFFCC00Warning (+ Progress Bar):|r Use for non-critical cautions, soft limits, or expiring buffs/timers where a visual countdown helps.",
                             rightOffset = -10,
-                            fontSize = 12,
-                        })
+                                    })
                     end,
                 },
                 {
@@ -1028,11 +993,9 @@ local function createMockUi()
                         col:paragraph("AscensionExample_ToastColDesc_Interactive", {
                             text = "Actionable or custom-themed toasts. Passing |cffFFFFFFonClick|r makes the entire toast clickable to trigger a response directly.",
                             rightOffset = -10,
-                            fontSize = 12,
-                        })
+                                    })
                         col:button("AscensionFactoryMockTriggerInteractiveToastBtn", {
                             width = 240,
-                            height = 32,
                             text = "Trigger Info Toast (Interactive)",
                             tooltip = "type = 'info' + onClick. Ideal for clickable invites, prompts, or actionable notices.",
                             onClick = function()
@@ -1052,12 +1015,10 @@ local function createMockUi()
                         col:paragraph("AscensionExample_ToastDesc_Info", {
                             text = "|cff00D4FFInfo (+ Interactive onClick):|r Use for helpful context, incoming invites, or actionable prompts the user can click to respond.",
                             rightOffset = -10,
-                            fontSize = 12,
-                        })
+                                    })
 
                         col:button("AscensionFactoryMockTriggerThemedToastBtn", {
                             width = 240,
-                            height = 32,
                             text = "Trigger Error Toast (Themed)",
                             tooltip = "type = 'error' + borderColor. Alerts the user to failures, timeouts, or blocked actions.",
                             onClick = function()
@@ -1074,14 +1035,12 @@ local function createMockUi()
                         col:paragraph("AscensionExample_ToastDesc_Error", {
                             text = "|cffFF3355Error:|r Use for critical failures, connection drops, invalid inputs, or blocked actions that need immediate attention.",
                             rightOffset = -10,
-                            fontSize = 12,
-                        })
+                                    })
 
                         col:paragraph("AscensionExample_Paragraph_10", {
                             text = "|cffFF8800Queue Tip:|r Rapidly clicking triggers adds toasts to the FIFO queue (max 4 visible). Hovering over any toast pauses its countdown.",
                             rightOffset = -10,
-                            fontSize = 12,
-                        })
+                                    })
                     end,
                 },
             },
@@ -1092,13 +1051,11 @@ local function createMockUi()
             wordWrap = true,
             xOffset = 10,
             rightOffset = -10,
-            fontSize = 16,
         })
         toastsLayout:paragraph("AscensionExample_ToastGuide_Body", {
             text = "|cffFFFFFFStandard vs. Interactive:|r\n• |cffB0B8C4Standard (Passive):|r Display-only alerts—hover pauses, X closes, clicking the body has no action.\n• |cff00D4FFInteractive (onClick):|r Enables left-click on the toast body to run a callback (e.g. accept invite, open panel).\n\n|cffFFFFFFChoosing the Right Type:|r\n• |cffB0B8C4Default (no type):|r Neutral info or background events (e.g. 'Settings loaded').\n• |cff00D4FFinfo:|r Helpful notices, invites, or clickable actions with |cffFFFFFFonClick|r.\n• |cff00FF88success:|r Positive confirmation after saving, syncing, or completing a task.\n• |cffFFCC00warning:|r Heads-up before something expires or hits a limit (great with |cffFFFFFFshowProgress = true|r).\n• |cffFF3355error:|r Failed operations, timeouts, or errors that block progress.",
             xOffset = 10,
             rightOffset = -10,
-            fontSize = 12,
         })
     end
 
@@ -1117,7 +1074,6 @@ local function createMockUi()
             text = "15ColorPicker provides an interactive Obsidian Cyberpunk modal color dialog with RGBA gradient sliders, interactive Hex input (#RRGGBB), checkerboard transparency, and session history.",
             xOffset = 10,
             rightOffset = -10,
-            fontSize = 14,
         })
 
         local demoTargetBox, demoTargetText
@@ -1183,20 +1139,168 @@ local function createMockUi()
                         demoTargetBox.fluidRightOffset = 10
                         col:add(demoTargetBox)
 
-                        demoTargetText = demoTargetBox:CreateFontString(nil, "OVERLAY", styles.fonts.text or "GameFontHighlight")
-                        demoTargetText:SetPoint("CENTER")
-                        demoTargetText:SetText("Live Preview Surface\nAdjust color swatches to watch me change!")
-                        demoTargetText:SetJustifyH("CENTER")
+                        demoTargetText = uiContext:createParagraph({
+                            name = "AscensionFactoryMockDemoTargetText",
+                            parent = demoTargetBox,
+                            text = "Live Preview Surface\nAdjust color swatches to watch me change!",
+                            point = "CENTER",
+                            justifyH = "CENTER",
+                            elasticWidth = false,
+                            width = 220,
+                        })
 
                         col:paragraph("AscensionExample_Paragraph_12", {
                             text = "Tip: The modal dialog includes Hex typing (#RRGGBB), gradient rails, transparency checkerboards, and automatic recent colors history.",
                             rightOffset = -10,
-                            fontSize = 12,
-                        })
+                                    })
                     end,
                 },
             },
         })
+    end
+
+    -------------------------------------------------------------------------------
+    -- 12. ACCORDION PANEL
+    -------------------------------------------------------------------------------
+    local accordionPanel = tabbedInterface.panels[12]
+    if accordionPanel and uiContext.createAccordion then
+        local accordionLayout = uiContext:createLayoutModel(accordionPanel, { verticalGap = 10 })
+        accordionLayout:header("AscensionExample_Header_14", "Accordion Component", {
+            wordWrap = true,
+            xOffset = 10,
+            rightOffset = -10,
+        })
+        accordionLayout:paragraph("AscensionExample_Paragraph_13", {
+            text = "16Accordion provides collapsible card sections with an interactive header, rotating chevron arrow, and an isolated internal LayoutModel.",
+            xOffset = 10,
+            rightOffset = -10,
+        })
+
+        accordionLayout:accordion("AscensionExample_Accordion_1", {
+            title = "General Settings",
+            subtitle = "Expanded by default",
+            expanded = true,
+            xOffset = 10,
+            rightOffset = -10,
+            populate = function(contentLayout)
+                contentLayout:toggle("AscensionExample_AccordionToggle_1", {
+                    text = "Enable Smart Modules",
+                    tooltip = "",
+                    getter = function() return true end,
+                    setter = function() end,
+                })
+                contentLayout:slider("AscensionExample_AccordionSlider_1", {
+                    tooltip = "",
+                    orientation = "HORIZONTAL",
+                    fluidWidth = true,
+                    minValue = 0,
+                    maxValue = 100,
+                    step = 5,
+                    value = 65,
+                    showFill = true,
+                })
+            end,
+        })
+
+        accordionLayout:accordion("AscensionExample_Accordion_2", {
+            title = "Advanced Diagnostics",
+            subtitle = "Collapsed",
+            expanded = false,
+            xOffset = 10,
+            rightOffset = -10,
+            populate = function(contentLayout)
+                contentLayout:paragraph("AscensionExample_AccordionPara_2", {
+                    text = "Nested content automatically resizes the parent container when expanded or collapsed.",
+                })
+                contentLayout:button("AscensionExample_AccordionBtn_2", {
+                    text = "Run Check",
+                    width = 140,
+                    tooltip = "",
+                })
+            end,
+        })
+    end
+
+    -------------------------------------------------------------------------------
+    -- 13. PROFILES PANEL
+    -------------------------------------------------------------------------------
+    local profilesPanel = tabbedInterface.panels[13]
+    if profilesPanel and uiContext.createProfileManager and uiContext.createProfileTab then
+        local mockSV = {
+            profiles = {
+                Default = { scale = 1.0, showMinimap = true, theme = "Obsidian" },
+                Raid    = { scale = 0.85, showMinimap = false, theme = "Compact" },
+                PvP     = { scale = 1.15, showMinimap = true, theme = "HighContrast" },
+            },
+        }
+        local mockDefaults = {
+            profile = { scale = 1.0, showMinimap = true, theme = "Obsidian" },
+            global  = { version = 1 },
+        }
+
+        local mockDB = uiContext:createProfileManager(mockSV, mockDefaults, "Default")
+
+        local profileTab = uiContext:createProfileTab({
+            name = "AscensionExampleProfileTab",
+            parent = profilesPanel,
+            db = mockDB,
+            startY = -12,
+        })
+
+        local statusBox = uiContext:createFrame({
+            name = "AscensionExampleProfileStatusBox",
+            parent = UIParent,
+            width = 260,
+            height = 120,
+            strata = "HIGH",
+            point = "TOPLEFT",
+            relativeTo = frame,
+            relativePoint = "TOPRIGHT",
+            xOffset = 8,
+            yOffset = 0,
+            borderColor = styles.colors.primary,
+            backgroundColor = { 0.02, 0.03, 0.05, 0.95 },
+        })
+        statusBox:Hide()
+
+        local statusLayout = uiContext:createLayoutModel(statusBox, { verticalGap = 8, startY = 10 })
+        local statusTitle = statusLayout:label("AscensionExampleProfileStatusTitle", "Live Profile Data", {
+            xOffset = 12,
+            rightOffset = -12,
+        })
+        if statusTitle then
+            statusTitle:SetTextColor(unpack(styles.colors.primary or { 1, 0.38, 0, 1 }))
+        end
+
+        local statusText = statusLayout:paragraph("AscensionExampleProfileStatusText", {
+            text = "",
+            xOffset = 12,
+            rightOffset = -12,
+        })
+
+        local function updateStatus()
+            local p = mockDB.profile or {}
+            statusText:SetText(string.format(
+                "|cff8a9bb3Active:|r %s\n|cff8a9bb3Scale:|r %.2f\n|cff8a9bb3Minimap:|r %s\n|cff8a9bb3Theme:|r %s",
+                tostring(mockDB:GetCurrentProfile()),
+                tonumber(p.scale) or 1.0,
+                tostring(p.showMinimap),
+                tostring(p.theme)
+            ))
+        end
+
+        mockDB:RegisterCallback("OnProfileChanged", updateStatus)
+        mockDB:RegisterCallback("OnProfileCopied", updateStatus)
+        mockDB:RegisterCallback("OnProfileReset", updateStatus)
+        mockDB:RegisterCallback("OnProfileDeleted", updateStatus)
+        updateStatus()
+
+        profilesPanel:HookScript("OnShow", function() statusBox:Show() end)
+        profilesPanel:HookScript("OnHide", function() statusBox:Hide() end)
+        frame:HookScript("OnHide", function() statusBox:Hide() end)
+        if profilesPanel:IsShown() then
+            statusBox:Show()
+        end
     end
 
     -- Sidebar Palette
@@ -1206,28 +1310,9 @@ end
 
 -- Register Blizzard Options redirection panel
 if AscensionFactory.Integration and AscensionFactory.Integration.registerBlizzardPanel then
-    local blizPanel = AscensionFactory.Integration:registerBlizzardPanel("AscensionFactory", "Ascension Factory", function()
+    AscensionFactory.Integration:registerBlizzardPanel("AscensionFactory", "Ascension Factory", function()
         createMockUi()
     end)
-    if blizPanel and AscensionFactory.Context then
-        AscensionFactory.Context.styles = AscensionFactory.Context.styles or styles
-        local origOnShow = blizPanel:GetScript("OnShow")
-        blizPanel:SetScript("OnShow", function(self, ...)
-            local prevCreateDialog = AscensionFactory.Context.createDialogButton
-            local prevCreateBtn = AscensionFactory.Context.createButton
-            AscensionFactory.Context.createDialogButton = function(ctx, opts)
-                if type(opts) == "table" and opts.tooltip == nil then opts.tooltip = "" end
-                return prevCreateDialog(ctx, opts)
-            end
-            AscensionFactory.Context.createButton = function(ctx, opts)
-                if type(opts) == "table" and opts.tooltip == nil then opts.tooltip = "" end
-                return prevCreateBtn(ctx, opts)
-            end
-            if origOnShow then origOnShow(self, ...) end
-            AscensionFactory.Context.createDialogButton = prevCreateDialog
-            AscensionFactory.Context.createButton = prevCreateBtn
-        end)
-    end
 end
 
 -------------------------------------------------------------------------------

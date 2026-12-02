@@ -63,7 +63,8 @@ function Context:createSlider(options)
         if not length then
             error("AscensionFactory: createSlider requires explicit 'length' or 'width' for HORIZONTAL orientation (or 'fluidWidth = true')", 2)
         end
-        thickness = options.height or options.thickness or 16
+        local sizes = styles.sizes or {}
+        thickness = options.height or options.thickness or sizes.sliderHorizontalThickness or 16
         width = length
         height = thickness
     else
@@ -71,7 +72,8 @@ function Context:createSlider(options)
         if not length then
             error("AscensionFactory: createSlider requires explicit 'length' or 'height' for VERTICAL orientation", 2)
         end
-        thickness = options.width or options.thickness or 14
+        local sizes = styles.sizes or {}
+        thickness = options.width or options.thickness or sizes.sliderVerticalThickness or 14
         width = thickness
         height = length
     end
@@ -707,8 +709,9 @@ function Context:createSliderWithStepper(options)
 
     slider = self:createSlider(sliderOpts)
 
+    local sizes = self.styles and self.styles.sizes or {}
     local stepperGap = options.stepperGap or 4
-    local stepperHeight = options.stepperHeight or 24
+    local stepperHeight = options.stepperHeight or sizes.stepperHeight or sizes.controlHeight or 24
     local sliderLength = slider:GetWidth() or options.length or options.width or 200
 
     stepper = self:createStepper({

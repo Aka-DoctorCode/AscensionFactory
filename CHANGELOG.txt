@@ -1,5 +1,15 @@
 <h1>@project-version@</h1>
 <ul>
+    <li>Added <code>Core/ProfileManager.lua</code> (<code>Context:createProfileManager</code>) with AceDB-style scopes (<code>profile</code>, <code>global</code>, <code>char</code>), recursive defaults cleanup on <code>PLAYER_LOGOUT</code>, specialization auto-switching (<code>PLAYER_SPECIALIZATION_CHANGED</code>), callbacks, and Base64 <code>AF1:</code> export/import serialization.</li>
+    <li>Added <code>Components/17ProfileTab.lua</code> (<code>Context:createProfileTab</code>) built on <code>LayoutModel</code> and <code>03ColumnGroup</code> for responsive two-column profile management (switch, reset, create, copy, delete, spec profiles, export/import).</li>
+    <li>Fixed unreadable placeholder and disabled text color in <code>Components/08InputField.lua</code> (<code>steelHover</code> instead of <code>surfaceHover</code>).</li>
+    <li>Added a <code>Profiles</code> showcase tab with a detached <code>Live Profile Data</code> panel in <code>ExampleUI.lua</code>.</li>
+    <li>Removed <code>Integration/BlizzardOptions.lua</code>; Blizzard Settings integration (<code>registerBlizzardPanel</code>) has been migrated to <code>AscensionSuit-UI</code>.</li>
+    <li>.toc update for version 12.1.7</li>
+</ul>
+<br>
+<h1>V02</h1>
+<ul>
     <li>Fixed scroll range calculation in UX:makeScrollable, measuring visible descendant elements dynamically and eliminating excessive bottom padding.</li>
     <li>Added contentPaddingLeft support in UX:makeScrollable and 02TabbedInterface to allow custom horizontal content indentation.</li>
     <li>Resolved circular anchor dependencies in LayoutModel by enforcing explicit and predictable frame heights on columnar containers.</li>

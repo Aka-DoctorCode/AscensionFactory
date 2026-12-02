@@ -212,7 +212,7 @@ Complete technical reference and audit index for all UI constructors and UX capa
 | [`03ColumnGroup.lua`](file:///Applications/World%20of%20Warcraft/_retail_/Interface/AddOns/AscensionFactory/Components/03ColumnGroup.lua) | `Context:createColumnGroup(options)` / `layout:row(options)` | Autonomous N-column responsive structural container with trifasic height pipeline | Group `Frame`, Column `Frame[]`, Isolated `LayoutModel[]` | `parent` (**Obligatorio**), `gap=10` (Context default), `threshold=480`, `fluidWidth=true` |
 | [`04Text.lua`](file:///Applications/World%20of%20Warcraft/_retail_/Interface/AddOns/AscensionFactory/Components/04Text.lua) | `Context:createHeader(options)` | Glowing section title with optional elastic word-wrap | `FontString` | `name`, `parent`, `text` (**Obligatorios**), `fontSize=24`, `justifyH="LEFT"`, `wordWrap=true`, `elasticWidth=true` |
 | [`04Text.lua`](file:///Applications/World%20of%20Warcraft/_retail_/Interface/AddOns/AscensionFactory/Components/04Text.lua) | `Context:createLabel(options)` | Single-line form label with optional elastic word-wrap | `FontString` | `name`, `parent`, `text` (**Obligatorios**), `fontSize=18`, `justifyH="LEFT"`, `wordWrap=true`, `elasticWidth=true` |
-| [`04Text.lua`](file:///Applications/World%20of%20Warcraft/_retail_/Interface/AddOns/AscensionFactory/Components/04Text.lua) | `Context:createParagraph(options)` | Multi-line wrapped text body | `FontString` | `name`, `parent`, `text` (**Obligatorios**), `fontSize=12`, `wordWrap=true`, `elasticWidth=true` |
+| [`04Text.lua`](file:///Applications/World%20of%20Warcraft/_retail_/Interface/AddOns/AscensionFactory/Components/04Text.lua) | `Context:createParagraph(options)` | Multi-line wrapped text body | `FontString` | `name`, `parent`, `text` (**Obligatorios**), `fontSize=14`, `wordWrap=true`, `elasticWidth=true` |
 | [`05Button.lua`](file:///Applications/World%20of%20Warcraft/_retail_/Interface/AddOns/AscensionFactory/Components/05Button.lua) | `Context:createButton(options)` | Interactive styled push button | `Button`, Border `Texture`, Track `Texture`, `FontString` | `name`, `parent`, `height`, `tooltip` (**Obligatorios**), `width` (o `fluidWidth=true`), `clickTypes={"AnyUp"}` |
 | [`05Button.lua`](file:///Applications/World%20of%20Warcraft/_retail_/Interface/AddOns/AscensionFactory/Components/05Button.lua) | `Context:createIconButton(options)` | Square geometric vector icon button with rotation support | `Button`, Geometric vector `Texture[]` (`close`, `plus`, `minus`, `minimize`, `maximize`, `arrowdown`, `arrowleft`, `arrowright`, `arrowup`) | `name`, `parent`, `iconType`, `size`, `tooltip` (**Obligatorios**) |
 | [`05Button.lua`](file:///Applications/World%20of%20Warcraft/_retail_/Interface/AddOns/AscensionFactory/Components/05Button.lua) | `Context:createDialogButton(options)` | Semantic action button (`accept`/`cancel`/`neutral`) | `Button`, Border `Texture`, Track `Texture`, `FontString` | `name`, `parent`, `variant`, `tooltip` (**Obligatorios**), `width=90` auto-expand, `fluidWidth=false` |
@@ -225,10 +225,12 @@ Complete technical reference and audit index for all UI constructors and UX capa
 | [`10Stepper.lua`](file:///Applications/World%20of%20Warcraft/_retail_/Interface/AddOns/AscensionFactory/Components/10Stepper.lua) | `Context:createStepper(options)` | Joined numeric stepper with repeat ticker and fluid width support | Container `Frame`, Minus `IconButton`, Middle `InputField`, Plus `IconButton` | `name`, `parent`, `minValue`, `maxValue`, `step`, `tooltip` (**Obligatorios**), `width` (**Obligatorio** salvo `fluidWidth=true`), `height=24` |
 | [`11Tooltip.lua`](file:///Applications/World%20of%20Warcraft/_retail_/Interface/AddOns/AscensionFactory/Components/11Tooltip.lua) | `Context:createTooltip(options)` / `getTooltip()` | Obsidian Cyberpunk styled tooltip | Container `Frame` (`01Frame`), Title `FontString`, Description `FontString` | `name` (**Obligatorio**), `parent=_G.UIParent`, `maxWidth=1/3 pantalla`, `maxHeight=9/10 pantalla`, `padding=12` |
 | [`12Dropdown.lua`](file:///Applications/World%20of%20Warcraft/_retail_/Interface/AddOns/AscensionFactory/Components/12Dropdown.lua) | `Context:createDropdown(options)` | Dropdown select with scrollable list and fluid width support | Trigger `Button`, Down Arrow `IconButton`, List `Frame` (`01Frame`), `ScrollFrame` (`09Slider`) | `name`, `parent`, `tooltip` (**Obligatorios**), `width` (**Obligatorio** salvo `fluidWidth=true`), `options={}`, `height=26`, `fluidWidth=false` |
-| [`13ContextMenu.lua`](file:///Applications/World%20of%20Warcraft/_retail_/Interface/AddOns/AscensionFactory/Components/13ContextMenu.lua) | `Context:createContextMenu(options)` / `UX:showContextMenu` | Right-click popup context menu | Menu `Frame` (`01Frame`), Item `Button[]` (`05Button`), Separator `Texture[]` | `name`, `parent`, `items` (**Obligatorios**), `minWidth=22`, `itemHeight=22` |
+| [`13ContextMenu.lua`](file:///Applications/World%20of%20Warcraft/_retail_/Interface/AddOns/AscensionFactory/Components/13ContextMenu.lua) | `Context:createContextMenu(options)` / `UX:showContextMenu` | Right-click popup context menu | Menu `Frame` (`01Frame`), Item `Button[]` (`05Button`), Separator `Frame[]`, `LayoutModel` (`Core/LayoutModel`) | `name`, `parent`, `items` (**Obligatorios**), `minWidth=160`, `maxWidth=280`, `itemHeight=22`, `closableWithEscape=true` |
 | [`14Toast.lua`](file:///Applications/World%20of%20Warcraft/_retail_/Interface/AddOns/AscensionFactory/Components/14Toast.lua) | `Context:showToast(options)` / `createToast` | Cyberpunk HUD notification toast & queue | Toast `Frame` (`01Frame`), Title `FontString`, Message `FontString`, `IconButton` (Close), Icon `Frame` (Vector/Atlas), Countdown `StatusBar` | `parent=toastManager.frame`, `name=Auto-generado`, `minWidth=50`, `maxWidth=200`, `minHeight=35`, `duration=4` |
 | [`15ColorPicker.lua`](file:///Applications/World%20of%20Warcraft/_retail_/Interface/AddOns/AscensionFactory/Components/15ColorPicker.lua) | `Context:createColorPicker(options)` / `openColorPicker` | Clean row with 24x24 square color swatch button & Cyberpunk RGBA modal picker | Row `Button`, 24x24 Swatch `Button`, Label `FontString`, Modal `Frame`, Hex `InputField`, RGBA `Slider[]`, History `Button[]` | `name`, `parent`, `tooltip` (**Obligatorios**), `swatchSize=24`, `color={1,1,1,1}`, `hasAlpha=true`, `flexRow=false` |
 | [`16Accordion.lua`](file:///Applications/World%20of%20Warcraft/_retail_/Interface/AddOns/AscensionFactory/Components/16Accordion.lua) | `Context:createAccordion(options)` / `layout:accordion` | Expandable card container with header button, rotating chevron arrow & internal LayoutModel | Card `Frame`, Header `Button`, Arrow `IconButton`, Title `FontString`, Subtitle `FontString`, Content `Frame`, Sub-`LayoutModel` | `name`, `parent`, `title` (**Obligatorios**), `expanded=false`, `fluidWidth=true`, `rightOffset=-10`, `headerHeight=28`, `contentPadding=10` |
+| [`17ProfileTab.lua`](file:///Applications/World%20of%20Warcraft/_retail_/Interface/AddOns/AscensionFactory/Components/17ProfileTab.lua) | `Context:createProfileTab(options)` | Ace3-style two-column profile management tab (switch, create, copy, reset, delete, spec profiles, export/import) | `LayoutModel` (`Core/LayoutModel`), `ColumnGroup` (`03ColumnGroup`), Dropdowns (`12Dropdown`), InputField (`08InputField`), Toggle (`06Toggle`), Modals (`01Frame`) | `parent`, `db` (**Obligatorios**), `name="AscensionFactoryProfileTab"` |
+| [`Core/ProfileManager.lua`](file:///Applications/World%20of%20Warcraft/_retail_/Interface/AddOns/AscensionFactory/Core/ProfileManager.lua) | `Context:createProfileManager(dbOrName, defaults, defaultProfileName)` | AceDB-style SavedVariables profile engine (`profile`/`global`/`char`, defaults cleanup, spec auto-switch, AF1 export/import) | Database instance with callbacks & spec event listener | `dbOrName` (**Obligatorio**), `defaults=nil`, `defaultProfileName="Default"` |
 | [`Core/PositionManager.lua`](file:///Applications/World%20of%20Warcraft/_retail_/Interface/AddOns/AscensionFactory/Core/PositionManager.lua) | `PositionManager:initPositionStorage` / `updatePositionFromFrame` / `applySavedPosition` | Global coordinate & dimension persistence engine (`_G.AscensionUIPositions`) | `_G.AscensionUIPositions[moduleKey]` | `moduleKey` (**Obligatorio** en `initPositionStorage`) |
 | [`UX/Draggable.lua`](file:///Applications/World%20of%20Warcraft/_retail_/Interface/AddOns/AscensionFactory/UX/Draggable.lua) | `UX:makeMovable(frame, config)` | Frame mouse drag movement (delegates persistence to `PositionManager`) | `frame` drag scripts | `frame`, `config.savePosition` (`boolean` **Obligatorio**) |
 | [`UX/Scrollable.lua`](file:///Applications/World%20of%20Warcraft/_retail_/Interface/AddOns/AscensionFactory/UX/Scrollable.lua) | `UX:makeScrollable(container, options)` | UX scroll viewport capability | `ScrollFrame`, Content `Frame`, Vertical `Slider` (`09Slider`) | `container` (**Obligatorio**), `scrollBarWidth=12`, `step=30`, `thumbShape="capsule"` |
@@ -501,7 +503,7 @@ Creates multi-line auto-wrapped descriptive text block.
 | `name` | `string` | **Obligatorio** | *Ninguno (Error si falta)* | Identificador global en `_G[name]`. |
 | `parent` | `Frame` | **Obligatorio** | *Ninguno (Requerido)* | Frame contenedor. |
 | `text` | `string` | **Obligatorio** | *Ninguno (Requerido)* | Cuerpo de texto multilínea. |
-| `fontSize` | `number` | **Opcional** | `12` | Tamaño de la fuente en píxeles. |
+| `fontSize` | `number` | **Opcional** | `14` (`Context.fontSizes.paragraph`) | Tamaño de la fuente en píxeles. |
 | `fontFamily` | `string` | **Opcional** | `"fonts/frizqt___cyr.ttf"` | Archivo de tipografía. |
 | `wordWrap` | `boolean` | **Opcional** | `true` | Ajuste de palabras automático a varias líneas. |
 | `elasticWidth` | `boolean` | **Opcional** | `true` | Ancla el extremo derecho al borde del padre con `rightOffset` si no se pasa `width`. |
@@ -533,7 +535,7 @@ Creates standard interactive button with border, track, hover glow, and text lab
 | `parent` | `Frame` | **Obligatorio** | *Ninguno (Requerido)* | Frame contenedor. |
 | `name` | `string` | **Obligatorio** | *Ninguno (Error si falta)* | Identificador global en `_G[name]`. |
 | `width` | `number` | **Condicional** | `100` *(si `fluidWidth=true`)* | Ancho del botón en píxeles (obligatorio salvo que `fluidWidth = true`). |
-| `height` | `number` | **Obligatorio** | *Ninguno (Requerido)* | Alto del botón en píxeles. |
+| `height` | `number` | **Opcional** | `24` (`Context.sizes.buttonHeight`) | Alto del botón en píxeles. |
 | `fluidWidth` | `boolean` | **Opcional** | `false` | Si es `true`, expande el botón horizontalmente hasta el borde derecho del padre y ajusta su etiqueta en `OnSizeChanged`. |
 | `fluidRightOffset` | `number` | **Opcional** | `-10` | Offset derecho en píxeles al expandir con `fluidWidth = true`. |
 | `clampToContainer` | `boolean` | **Opcional** | `true` | En botones de ancho fijo dentro de un `LayoutModel` responsivo, encoge el ancho si el contenedor es más estrecho (`math.min(width, avail)`). |
@@ -593,7 +595,7 @@ Creates semantic dialog action button with automated width, theme colors, and op
 | `tooltip` | `string\|table\|function\|nil` | **Obligatorio** | *Ninguno (Acepta `nil` explícito)* | Contenido del tooltip mostrado al hacer hover (permite pasar `nil`). |
 | `text` | `string` | **Opcional** | Según variante (`"Accept"`, `"Cancel"`, `"Button"`) | Texto del botón (se auto-asigna según la variante si no se especifica). |
 | `width` | `number` | **Opcional** | `90` *(Auto-expande si el texto es más largo)* | Ancho base en píxeles. |
-| `height` | `number` | **Opcional** | `26` | Alto del botón en píxeles. |
+| `height` | `number` | **Opcional** | `24` (`Context.sizes.dialogButtonHeight`) | Alto del botón en píxeles. |
 | `fluidWidth` | `boolean` | **Opcional** | `false` | Si es true, expande el botón horizontalmente hacia el borde derecho. |
 | `fluidRightOffset` | `number` | **Opcional** | `-10` | Offset derecho en píxeles al expandir con `fluidWidth=true`. |
 | `...` *(Opciones de `createButton`)* | Mixto | **Opcional** | *(Heredado)* | Soporta todas las opciones estándar de `createButton`. |
@@ -728,7 +730,7 @@ Unified text input field supporting single-line inputs, multi-line scrollable te
 | `name` | `string` | **Obligatorio** | *Ninguno (Error si falta)* | Nombre global registrado en `_G[name]`. |
 | `parent` | `Frame` | **Obligatorio** | *Ninguno (Requerido)* | Frame contenedor. |
 | `width` | `number` | **Obligatorio\*** | *Ninguno (Error si falta)* | Ancho total del campo en píxeles. (\*Opcional si se especifica `fluidWidth = true`). |
-| `height` | `number` | **Obligatorio** | *Ninguno (Error si falta)* | Alto total del campo en píxeles. |
+| `height` | `number` | **Opcional** | `24` (`Context.sizes.inputHeight`) | Alto total del campo en píxeles. |
 | `fluidWidth` | `boolean` | **Opcional** | `false` | Si es true, el campo expande su ancho automáticamente hasta el margen derecho del contenedor. |
 | `fluidRightOffset` / `rightOffset` | `number` | **Opcional** | `-10` | Offset derecho en píxeles al expandir con `fluidWidth=true`. |
 | `clampToContainer` | `boolean` | **Opcional** | `true` | En campos de ancho fijo dentro de un `LayoutModel` responsivo, encoge el ancho si el contenedor es más estrecho (`math.min(width, avail)`). |
@@ -939,7 +941,7 @@ Custom Obsidian Cyberpunk styled dropdown select component with scrollable optio
 | `options` | `table[]` | **Opcional** | `{}` | Array de opciones: strings (`{"A", "B"}`) o tablas (`{{ label = "A", value = 1, tooltip = "..." }}`). |
 | `fluidWidth` | `boolean` | **Opcional** | `false` | Si es true, el botón disparador y la lista desplegable adaptan su ancho dinámicamente al contenedor. |
 | `fluidRightOffset` / `rightOffset` | `number` | **Opcional** | `-10` | Offset derecho en píxeles al expandir con `fluidWidth=true`. |
-| `height` | `number` | **Opcional** | `26` | Alto del botón disparador en píxeles. |
+| `height` | `number` | **Opcional** | `24` (`Context.sizes.dropdownHeight`) | Alto del botón disparador en píxeles. |
 | `itemHeight` | `number` | **Opcional** | `24` | Alto en píxeles de cada opción en la lista desplegable. |
 | `maxVisibleItems` | `number` | **Opcional** | `6` | Cantidad máxima de elementos visibles antes de activar la barra de scroll. |
 | `placeholder` | `string` | **Opcional** | `"Select..."` | Texto visible en el botón cuando no hay elemento seleccionado. |
@@ -977,8 +979,10 @@ Pop-up right-click context menu positioned dynamically at mouse coordinates with
 | `name` | `string` | **Obligatorio** | *Ninguno (Error si falta)* | Identificador global en `_G[name]`. |
 | `parent` | `Frame` | **Obligatorio** | *Ninguno (Requerido)* | Frame padre en la jerarquía. |
 | `items` | `table[]` | **Obligatorio** | *Ninguno (Tabla no vacía requerida)* | Lista de opciones `{ text = "...", func = function() end, tooltip = "..." }` o separadores `{ text = "---" }`. |
-| `minWidth` | `number` | **Opcional** | `22` *(Auto-expande según el texto más largo)* | Ancho mínimo del menú emergente en píxeles. |
-| `itemHeight` | `number` | **Opcional** | `22` | Alto de cada fila de opción en píxeles. |
+| `minWidth` | `number` | **Opcional** | `160` *(Auto-expande según el texto más largo)* | Ancho mínimo del menú emergente en píxeles. |
+| `maxWidth` | `number` | **Opcional** | `280` | Ancho máximo del menú emergente en píxeles antes de aplicar `wordWrap`. |
+| `itemHeight` | `number` | **Opcional** | `22` | Alto mínimo de cada fila de opción en píxeles (se expande automáticamente si hace `wordWrap`). |
+| `closableWithEscape` | `boolean` | **Opcional** | `true` | Permite cerrar el menú con la tecla `Escape` vía `UX:makeClosableWithEscape`. |
 
 ##### Tabla de Opciones para `UX:showContextMenu(parent, items, config)`
 | Parámetro | Tipo | Requisito | Valor por Defecto | Descripción |
@@ -1078,6 +1082,7 @@ Obsidian Cyberpunk interactive color picker component and compact modal dialog (
 | `text` | `string` | **Opcional** | `""` | Etiqueta de texto descriptiva junto al botón cuadrado de color. |
 | `swatchSize` / `boxSize` / `size` | `number` | **Opcional** | `24` | Dimensión cuadrada en píxeles del botón de muestra de color (`24x24` px por defecto). |
 | `height` | `number` | **Opcional** | `swatchSize` (`24`) | Altura de la fila del selector de color. |
+| `readOnly` | `boolean` | **Opcional** | `false` | Si es `true`, muestra el color sin abrir el modal al hacer clic. |
 | `width` | `number` | **Opcional** | Auto-calculado (`swatchSize + 8 + textWidth`) | Ancho total de la fila (o fluido al 100% cuando `flexRow = true`). |
 | `flexRow` | `boolean` | **Opcional** | `false` | Fila adaptable al 100% de ancho con etiqueta a la izquierda y botón cuadrado 24x24 a la derecha. |
 | `fluidRightOffset` / `rightOffset` | `number` | **Opcional** | `-10` | Offset derecho en píxeles al anclar en modo `flexRow`. |
@@ -1125,9 +1130,9 @@ Expandable card container component (`16Accordion.lua`) designed for grouping co
 | `width` | `number` | **Opcional** | `300` o parent width | Ancho en píxeles (si no es fluido). |
 | `fluidWidth` / `fluid` | `boolean` | **Opcional** | `true` | Si es `true`, ajusta su ancho dinámicamente al contenedor disponible. |
 | `rightOffset` | `number` | **Opcional** | `-10` | Margen derecho en píxeles al anclar en modo fluido. |
-| `headerHeight` | `number` | **Opcional** | `28` | Altura en píxeles de la barra de encabezado. |
+| `headerHeight` | `number` | **Opcional** | `24` (`Context.sizes.accordionHeaderHeight`) | Altura en píxeles de la barra de encabezado. |
 | `contentPadding` | `number` | **Opcional** | `10` | Margen interno en píxeles para el contenedor de contenido. |
-| `titleFontSize` | `number` | **Opcional** | `15` | Tamaño de fuente para el título. |
+| `titleFontSize` | `number` | **Opcional** | `18` (`Context.fontSizes.label`) | Tamaño de fuente para el título. |
 | `onToggle` | `function(isExpanded, accordion)` | **Opcional** | `nil` | Callback ejecutado al expandir o colapsar. |
 | `populate` | `function(layout, contentFrame, accordion)` | **Opcional** | `nil` | Función de construcción para poblar el contenido interior. |
 | `group` | `table` | **Opcional** | `nil` | Coordinador de grupo con soporte `singleExpand = true`. |
@@ -1142,7 +1147,50 @@ Expandable card container component (`16Accordion.lua`) designed for grouping co
   - `accordion:getLayout()` -> `LayoutModel`: Retorna el LayoutModel interno para agregar elementos.
   - `accordion:getContent()` -> `Frame`: Retorna el frame contenedor del contenido interior.
 
-### 17. `Core/PositionManager.lua`
+---
+
+### 17. `17ProfileTab.lua`
+
+#### `Context:createProfileTab(options)`
+Ace3-style profile management panel (`17ProfileTab.lua`) arranged in a responsive `LayoutModel` + `03ColumnGroup.lua` (`layout:row`) layout with sectioned headers and fluid-width controls:
+- **Left Column**: `Current Profile` (active selector + Reset button with confirmation modal), `New Profile` (input + Create button), `Copy From`, and `Delete a Profile` (with confirmation modal).
+- **Right Column**: `Specialization Profiles` (toggle + per-spec profile dropdowns disabled when inactive) and `Share` (Export / Import buttons opening multiline `AF1:` modals).
+
+##### Tabla de Opciones de Configuración (`options`) para `Context:createProfileTab`
+| Parámetro | Tipo | Requisito | Valor por Defecto | Descripción |
+| :--- | :--- | :--- | :--- | :--- |
+| `name` | `string` | **Opcional** | `"AscensionFactoryProfileTab"` | Prefijo e identificador global de los frames generados. |
+| `parent` | `Frame` | **Obligatorio** | *Ninguno (Error si falta)* | Frame contenedor padre (usualmente un panel de `TabbedInterface`). |
+| `db` | `table` | **Obligatorio** | *Ninguno (Error si falta)* | Instancia devuelta por `Context:createProfileManager(...)`. |
+
+---
+
+### 18. `Core/ProfileManager.lua`
+
+#### `Context:createProfileManager(dbOrName, defaults, defaultProfileName)`
+Motor de persistencia de perfiles estilo AceDB-3.0 (`Core/ProfileManager.lua`) con scopes `profile`, `global` y `char`, aplicación recursiva de `defaults` con limpieza en `PLAYER_LOGOUT`, cambio automático por especialización (`PLAYER_SPECIALIZATION_CHANGED`) y serialización Lua + Base64 (`AF1:...`).
+
+##### Tabla de Opciones de Configuración para `Context:createProfileManager`
+| Parámetro | Tipo | Requisito | Valor por Defecto | Descripción |
+| :--- | :--- | :--- | :--- | :--- |
+| `dbOrName` | `string\|table` | **Obligatorio** | *Ninguno (Error si falta)* | Nombre global de SavedVariables en `_G` o tabla directa. |
+| `defaults` | `table` | **Opcional** | `{}` | Tabla con subtablas opcionales `profile`, `global` y `char`. |
+| `defaultProfileName` | `string` | **Opcional** | `"Default"` | Nombre del perfil inicial para personajes nuevos. |
+
+- **Métodos Públicos de la Instancia DB**:
+  - `db:GetCurrentProfile()` -> `string`
+  - `db:GetProfiles(tbl)` -> `string[]`
+  - `db:SetProfile(name)` -> `boolean`
+  - `db:ResetProfile()` -> `boolean`
+  - `db:CopyProfile(sourceName)` -> `boolean, string|nil`
+  - `db:DeleteProfile(name)` -> `boolean, string|nil`
+  - `db:IsSpecProfilesEnabled()` / `db:SetSpecProfilesEnabled(enabled)`
+  - `db:GetSpecProfile(specIndex)` / `db:SetSpecProfile(specIndex, profileName)`
+  - `db:ExportProfile(profileName)` -> `string|nil, string|nil`
+  - `db:ImportProfile(encodedStr, targetProfileName)` -> `boolean, string`
+  - `db:RegisterCallback(event, fn)` / `db:UnregisterCallback(event, fn)` (`OnProfileChanged`, `OnProfileCopied`, `OnProfileReset`, `OnProfileDeleted`)
+
+### 19. `Core/PositionManager.lua`
 
 #### Gestor Global de Persistencia de Posiciones y Geometría (`PositionManager`)
 Módulo central de datos y geometría encargado de forma exclusiva de inicializar, capturar, restaurar y restablecer coordenadas (`point`, `relativePoint`, `x`, `y`) y dimensiones (`width`, `height`) en SavedVariables (`_G.AscensionUIPositions`). Sirve para cualquier frame (ya sea arrastrable, redimensionable o posicionado mediante sliders/código) y está integrado con `01Frame.lua`, `13ContextMenu.lua`, `14Toast.lua`, `15ColorPicker.lua`, `UX/Draggable.lua` y `UX/Resizable.lua`.

@@ -38,12 +38,15 @@ function Context:createButton(options)
     if type(options.width) ~= "number" and not isFluid then
         error("AscensionFactory: createButton requires explicit 'width' (or 'fluidWidth = true')", 2)
     end
-    assert(type(options.height) == "number", "options.height is required and must be a number")
+    if options.height ~= nil then
+        assert(type(options.height) == "number", "options.height must be a number")
+    end
     assert(options.tooltip ~= nil, "options.tooltip is required (pass false, string, table or function)")
     local styles = self.styles
+    local sizes = styles.sizes or {}
     local parent = options.parent
     local width = options.width or 100
-    local height = options.height
+    local height = options.height or sizes.buttonHeight or sizes.controlHeight or 24
     
     -- 2.1 BASE FRAME SETUP
     -- Acquire base "Button" frame from pool. The WoW Button object can receive click and mouseover events.
@@ -262,8 +265,11 @@ function Context:createIconButton(options)
     assert(options.name, "options.name is required for createIconButton")
     assert(options.tooltip ~= nil, "options.tooltip is required (pass false, string, table or function)")
     assert(options.iconType, "options.iconType is required for createIconButton")
-    assert(type(options.size) == "number", "options.size is required and must be a number")
-    local size = options.size
+    if options.size ~= nil then
+        assert(type(options.size) == "number", "options.size must be a number")
+    end
+    local sizes = self.styles and self.styles.sizes or {}
+    local size = options.size or sizes.iconButtonSize or 24
     options.width = size
     options.height = size
     options.text = ""
@@ -439,9 +445,10 @@ function Context:createDialogButton(options)
         }
     end
 
+    local sizes = styles.sizes or {}
     local text = options.text or defaultText
-    local width = options.width or 90
-    local height = options.height or 26
+    local width = options.width or sizes.dialogButtonWidth or 90
+    local height = options.height or sizes.dialogButtonHeight or sizes.controlHeight or 24
 
     local buttonOptions = {}
     for key, value in pairs(options) do
@@ -494,8 +501,9 @@ function Context:createDialogButtonGroup(options)
     local buttonsConfig = options.buttons or {}
     local threshold = options.stackThreshold or options.threshold or 400
     local gap = options.gap or 8
-    local buttonHeight = options.buttonHeight or options.height or 26
-    local buttonWidth = options.buttonWidth or options.width or 90
+    local sizes = self.styles and self.styles.sizes or {}
+    local buttonHeight = options.buttonHeight or options.height or sizes.dialogButtonHeight or sizes.controlHeight or 24
+    local buttonWidth = options.buttonWidth or options.width or sizes.dialogButtonWidth or 90
     local isResponsive = (options.responsive ~= false)
 
     local group = self:acquireElement("Frame", parent, {

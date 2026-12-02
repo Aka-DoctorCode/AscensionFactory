@@ -103,7 +103,8 @@ function Context:createHeader(options)
     header:SetTextColor(unpack(styles.colors.primaryHover))
     header:SetShadowColor(unpack(options.shadowColor or styles.colors.surfaceDark))
     header:SetShadowOffset(2, -2)
-    local fontSize = options.fontSize or 24
+    local fontSize = options.fontSize or (styles.fontSizes and styles.fontSizes.header)
+    assert(type(fontSize) == "number", "AscensionFactory: styles.fontSizes.header is required")
     local defaultFont = (GameFontNormal and GameFontNormal.GetFont and select(1, GameFontNormal:GetFont())) or "Fonts\\FRIZQT__.TTF"
     local fontFile = options.fontFamily or defaultFont
     header:SetFont(fontFile, fontSize)
@@ -180,7 +181,8 @@ function Context:createLabel(options)
     label:SetTextColor(unpack(styles.colors.white))
     label:SetShadowColor(unpack(options.shadowColor or styles.colors.black))
     label:SetShadowOffset(1, -1)
-    local fontSize = options.fontSize or 18
+    local fontSize = options.fontSize or (styles.fontSizes and styles.fontSizes.label)
+    assert(type(fontSize) == "number", "AscensionFactory: styles.fontSizes.label is required")
     local defaultFont = (GameFontNormal and GameFontNormal.GetFont and select(1, GameFontNormal:GetFont())) or "Fonts\\FRIZQT__.TTF"
     local fontFile = options.fontFamily or defaultFont
     label:SetFont(fontFile, fontSize)
@@ -254,7 +256,8 @@ function Context:createParagraph(options)
     })
     _G[options.name] = paragraph
 
-    local fontSize = options.fontSize or 12
+    local fontSize = options.fontSize or (styles.fontSizes and styles.fontSizes.paragraph)
+    assert(type(fontSize) == "number", "AscensionFactory: styles.fontSizes.paragraph is required")
     local defaultFont = (GameFontNormal and GameFontNormal.GetFont and select(1, GameFontNormal:GetFont())) or "Fonts\\FRIZQT__.TTF"
     local fontFile = options.fontFamily or defaultFont
     paragraph:SetFont(fontFile, fontSize)

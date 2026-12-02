@@ -44,37 +44,22 @@ function Context:createContextMenu(options)
     local ux = lib.UX
     local items = options.items
     local itemHeight = options.itemHeight or 22
-    local minWidth = options.minWidth or 22
+    local minWidth = options.minWidth or 160
+    local maxWidthLimit = options.maxWidth or 280
     local separatorHeight = 8
+    local padX = 5
 
-    -- Calculate total dimensions
-    local totalHeight = 8
-    local maxWidth = minWidth
-    for _, item in ipairs(items) do
-        if item.text == "---" then
-            totalHeight = totalHeight + separatorHeight
-        else
-            totalHeight = totalHeight + itemHeight
-            if item.text then
-                local estWidth = (#item.text * 8) + 32
-                if estWidth > maxWidth then
-                    maxWidth = math.ceil(estWidth)
-                end
-            end
-        end
-    end
-
-    -- 2.1 BASE FRAME (REUSING 01FRAME.LUA)
+    -- 2.1 BASE FRAME (REUSING 01FRAME.LUA + UX/Closable)
     local menu = self:createFrame({
         name = options.name,
         parent = options.parent,
-        width = maxWidth,
-        height = math.max(20, totalHeight),
+        width = minWidth,
+        height = 40,
         strata = "TOOLTIP",
         clamped = true,
         showCloseButton = false,
         movable = false,
-        closableWithEscape = false,
+        closableWithEscape = (options.closableWithEscape ~= false),
         borderColor = styles.colors.border,
         backgroundColor = styles.colors.background,
         borderInset = 1
@@ -89,30 +74,35 @@ function Context:createContextMenu(options)
         end)
     end
 
-    -- 2.2 POPULATE ITEMS
-    local currentY = -4
-    for _, item in ipairs(items) do
+    -- 2.2 POPULATE ITEMS & MEASURE REAL WIDTHS
+    local menuLayout = self:createLayoutModel(menu, {
+        verticalGap = 2,
+        startY = 4,
+        bottomPadding = 4,
+        responsive = false,
+    })
+    local createdEntries = {}
+    local maxMeasuredWidth = minWidth
+
+    for idx, item in ipairs(items) do
         if item.text == "---" then
-            -- Separator line
-            local line = menu:CreateTexture(nil, "ARTWORK")
+            local sepFrame = self:acquireElement("Frame", menu, {
+                width = minWidth - (padX * 2),
+                height = separatorHeight,
+            })
+            local line = sepFrame:CreateTexture(nil, "ARTWORK")
             line:SetHeight(1)
-            line:SetPoint("TOPLEFT", menu, "TOPLEFT", 6, currentY - 4)
-            line:SetPoint("TOPRIGHT", menu, "TOPRIGHT", -6, currentY - 4)
+            line:SetPoint("LEFT", sepFrame, "LEFT", 1, 0)
+            line:SetPoint("RIGHT", sepFrame, "RIGHT", -1, 0)
             line:SetColorTexture(unpack(styles.colors.border or { 0.078, 0.102, 0.141, 1.0 }))
-            currentY = currentY - separatorHeight
+            table.insert(createdEntries, { isSeparator = true, frame = sepFrame })
         else
-            local itemIndex = #menu + 1
             local btn = self:createButton({
-                name = options.name .. "Item" .. tostring(currentY):gsub("[^%w]", ""),
+                name = options.name .. "Item" .. tostring(idx),
                 parent = menu,
-                width = maxWidth - 10,
+                width = minWidth - (padX * 2),
                 height = itemHeight,
                 text = item.text,
-                point = "TOPLEFT",
-                relativeTo = menu,
-                relativePoint = "TOPLEFT",
-                xOffset = 5,
-                yOffset = currentY,
                 tooltip = item.tooltip,
                 trackColors = {
                     normal = { 0, 0, 0, 0 },
@@ -139,15 +129,43 @@ function Context:createContextMenu(options)
             if btnLabel then
                 btnLabel:ClearAllPoints()
                 btnLabel:SetPoint("LEFT", btn, "LEFT", 8, 0)
+                btnLabel:SetPoint("RIGHT", btn, "RIGHT", -8, 0)
                 btnLabel:SetJustifyH("LEFT")
+                if btnLabel.SetWordWrap then
+                    btnLabel:SetWordWrap(true)
+                end
                 if item.color then
                     btnLabel:SetTextColor(unpack(item.color))
                 end
+                local textW = btnLabel:GetStringWidth() or 0
+                local neededW = math.ceil(textW) + (padX * 2) + 20
+                if neededW > maxMeasuredWidth then
+                    maxMeasuredWidth = neededW
+                end
             end
 
-            currentY = currentY - itemHeight
+            table.insert(createdEntries, { isSeparator = false, frame = btn, label = btnLabel })
         end
     end
+
+    -- 2.3 APPLY FINAL WIDTH, ADAPT HEIGHTS FOR WORD-WRAP & STACK VIA LAYOUTMODEL
+    local finalWidth = math.max(minWidth, math.min(maxWidthLimit, maxMeasuredWidth))
+    menu:SetWidth(finalWidth)
+
+    local contentWidth = finalWidth - (padX * 2)
+    for _, entry in ipairs(createdEntries) do
+        entry.frame:SetWidth(contentWidth)
+        if not entry.isSeparator and entry.label then
+            entry.label:SetWidth(contentWidth - 16)
+            local textH = entry.label:GetStringHeight() or 0
+            local actualH = math.max(itemHeight, math.ceil(textH) + 8)
+            entry.frame:SetHeight(actualH)
+        end
+        menuLayout:add(entry.frame, { xOffset = padX, gap = 2 })
+    end
+
+    menuLayout:recalculateAccumulatedHeight()
+    menu:SetHeight(math.max(20, menuLayout.accumulatedHeight))
 
     return menu
 end

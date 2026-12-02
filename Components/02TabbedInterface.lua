@@ -97,32 +97,21 @@ function Context:createTabbedInterface(options)
     -- 2.2 SIDEBAR CONTAINER
     -- Objective: Creates the vertical sidebar container frame for tab navigation.
     -------------------------------------------------------------------------------
-    local sidebar = self:acquireElement("Frame", parent, {
-        name = options.name and (options.name .. "Sidebar") or nil
+    local sidebar = self:createFrame({
+        name = options.name and (options.name .. "Sidebar") or nil,
+        parent = parent,
+        width = sidebarWidth,
+        height = 100,
+        borderColor = styles.colors.border,
+        backgroundColor = styles.colors.surfaceLight,
     })
     _G[options.name] = sidebar
+    sidebar:ClearAllPoints()
     sidebar:SetWidth(sidebarWidth)
     sidebar:SetClipsChildren(true)
-    
-    sidebar:SetPoint("TOPLEFT", parent, "TOPLEFT", 10, startY)
-    sidebar:SetPoint("BOTTOMLEFT", parent, "BOTTOMLEFT", 10, 8)    
-    
-    -- Create outer border texture for the sidebar
-    if not sidebar.border then
-        local border = sidebar:CreateTexture(nil, "BACKGROUND", nil, -2)
-        border:SetAllPoints(sidebar)
-        sidebar.border = border
-    end
-    sidebar.border:SetColorTexture(unpack(styles.colors.border))
 
-    -- Create inner background texture for the sidebar
-    if not sidebar.background then
-        local background = sidebar:CreateTexture(nil, "BACKGROUND", nil, -1)
-        background:SetPoint("TOPLEFT", sidebar, "TOPLEFT", 1, -1)
-        background:SetPoint("BOTTOMRIGHT", sidebar, "BOTTOMRIGHT", -1, 1)
-        sidebar.background = background
-    end
-    sidebar.background:SetColorTexture(unpack(styles.colors.surfaceLight))
+    sidebar:SetPoint("TOPLEFT", parent, "TOPLEFT", 10, startY)
+    sidebar:SetPoint("BOTTOMLEFT", parent, "BOTTOMLEFT", 10, 8)
 
     -------------------------------------------------------------------------------
     -- 2.3 SIDEBAR SCROLL & TAB BUTTON FACTORY

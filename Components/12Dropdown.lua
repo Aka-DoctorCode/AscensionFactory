@@ -44,9 +44,10 @@ function Context:createDropdown(options)
     if not options.width and not isFluid then
         error("AscensionFactory: createDropdown requires explicit 'width' (or 'fluidWidth = true')", 2)
     end
+    local sizes = styles.sizes or {}
     local width = options.width or (isFluid and 160)
-    local height = options.height or 26
-    local itemHeight = options.itemHeight or 24
+    local height = options.height or sizes.dropdownHeight or sizes.controlHeight or 24
+    local itemHeight = options.itemHeight or sizes.dropdownItemHeight or 24
     local maxVisibleItems = options.maxVisibleItems or 6
     local placeholder = options.placeholder or "Select..."
     local rawOptionsList = options.options or {}

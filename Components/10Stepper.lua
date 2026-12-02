@@ -47,7 +47,8 @@ function Context:createStepper(options)
     if not options.width and not isFluid then
         error("AscensionFactory: createStepper requires explicit 'width' (or 'fluidWidth = true')", 2)
     end
-    local height = options.height or 24
+    local sizes = styles.sizes or {}
+    local height = options.height or sizes.stepperHeight or sizes.controlHeight or 24
     local buttonSize = height
     local width = options.width or (isFluid and 160)
 
@@ -140,7 +141,7 @@ function Context:createStepper(options)
         height = height,
         tooltip = false,
         text = formatValue(currentValue),
-        numeric = not (options.allowNegative or stepper.minValue < 0),
+        numeric = not (options.allowNegative or stepper.minValue < 0 or stepper.decimals > 0),
         point = "LEFT",
         relativeTo = minusButton,
         relativePoint = "RIGHT",
@@ -297,7 +298,7 @@ function Context:createStepper(options)
 
     -- 2.7 INPUT FIELD INTERACTION BINDINGS
     if editBox then
-        editBox:SetScript("OnEnterPressed", function(self)
+        editBox:HookScript("OnEnterPressed", function(self)
             self:ClearFocus()
             local parsedNum = tonumber(self:GetText())
             if parsedNum then
@@ -307,7 +308,7 @@ function Context:createStepper(options)
             end
         end)
 
-        editBox:SetScript("OnEditFocusLost", function(self)
+        editBox:HookScript("OnEditFocusLost", function(self)
             local parsedNum = tonumber(self:GetText())
             if parsedNum then
                 applyValue(parsedNum, true, false)
@@ -316,7 +317,7 @@ function Context:createStepper(options)
             end
         end)
 
-        editBox:SetScript("OnEscapePressed", function(self)
+        editBox:HookScript("OnEscapePressed", function(self)
             self:ClearFocus()
             self:SetText(formatValue(currentValue))
         end)

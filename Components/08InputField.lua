@@ -43,13 +43,14 @@ function Context:createInputField(options)
     if not options.width and not options.fluidWidth then
         error("AscensionFactory: createInputField requires explicit 'width' (or 'fluidWidth = true')", 2)
     end
-    if not options.height then
-        error("AscensionFactory: createInputField requires explicit 'height'", 2)
+    if options.height ~= nil and type(options.height) ~= "number" then
+        error("AscensionFactory: createInputField 'height' must be a number", 2)
     end
 
+    local sizes = styles.sizes or {}
     local isFluid = options.fluidWidth or false
     local width = options.width or 200
-    local height = options.height
+    local height = options.height or sizes.inputHeight or sizes.controlHeight or 24
     local isMultiLine = options.multiLine or false
     local showClear = (not isMultiLine) and (options.showClear or options.clearButton or false)
     local showScrollbar = isMultiLine and (options.showScrollbar or false)
@@ -204,7 +205,7 @@ function Context:createInputField(options)
         container.placeholder = placeholder
     end
     placeholder:SetFontObject(options.font or styles.fonts.text or "GameFontHighlight")
-    placeholder:SetTextColor(unpack(styles.colors.surfaceHover))
+    placeholder:SetTextColor(unpack(styles.colors.steelHover))
     placeholder:ClearAllPoints()
     if isMultiLine then
         placeholder:SetPoint("TOPLEFT", container, "TOPLEFT", 8, -6)
@@ -552,7 +553,7 @@ function Context:createInputField(options)
             self.editBox:SetTextColor(unpack(styles.colors.white))
             self.track:SetColorTexture(unpack(styles.colors.surfaceDark))
         else
-            self.editBox:SetTextColor(unpack(styles.colors.surfaceHover))
+            self.editBox:SetTextColor(unpack(styles.colors.steelHover))
             self.track:SetColorTexture(unpack(styles.colors.background))
         end
     end

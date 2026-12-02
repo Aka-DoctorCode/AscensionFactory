@@ -245,7 +245,7 @@ function Context:acquireElement(elementType, parent, options)
             local bgColor = options.bgColor or lib.DefaultStyles.colors.white
             background:SetColorTexture(unpack(bgColor))
             element.background = background
-            local fill = element:CreateStatusBarTexture()
+            local fill = element:CreateTexture(nil, "ARTWORK")
             local fillColor = options.fillColor or options.color or lib.DefaultStyles.colors.background
             fill:SetColorTexture(unpack(fillColor))
             element:SetStatusBarTexture(fill)

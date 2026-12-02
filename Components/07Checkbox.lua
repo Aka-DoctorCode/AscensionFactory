@@ -63,7 +63,8 @@ function Context:createCheckbox(options)
     for key, value in pairs(options) do
         buttonOptions[key] = value
     end
-    local boxSize = options.boxSize or options.size or 24
+    local sizes = styles.sizes or {}
+    local boxSize = options.boxSize or options.size or sizes.checkboxSize or sizes.controlHeight or 24
     buttonOptions.height = options.height or boxSize
     buttonOptions.width = options.width or (boxSize + 8 + (text ~= "" and 200 or 0))
     buttonOptions.borderColors = buttonOptions.borderColors or {

@@ -69,7 +69,10 @@ function Context:createTooltip(options)
     tooltip:Hide()
 
     -- 2.2 TITLE FONTSTRING
-    local title = tooltip:CreateFontString(nil, "OVERLAY", styles.fonts.label or "GameFontNormalLarge")
+    local title = self:acquireElement("FontString", tooltip, {
+        drawLayer = "OVERLAY",
+        fontObject = styles.fonts.label or "GameFontNormalLarge",
+    })
     title:SetPoint("TOPLEFT", tooltip, "TOPLEFT", padding, -padding)
     title:SetPoint("RIGHT", tooltip, "RIGHT", -padding, 0)
     title:SetJustifyH("LEFT")
@@ -78,7 +81,10 @@ function Context:createTooltip(options)
     tooltip.title = title
 
     -- 2.3 DESCRIPTION FONTSTRING
-    local desc = tooltip:CreateFontString(nil, "OVERLAY", styles.fonts.text or "GameFontHighlight")
+    local desc = self:acquireElement("FontString", tooltip, {
+        drawLayer = "OVERLAY",
+        fontObject = styles.fonts.text or "GameFontHighlight",
+    })
     desc:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -6)
     desc:SetWidth(math.max(1, initialMaxW - (padding * 2)))
     desc:SetJustifyH("LEFT")

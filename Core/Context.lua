@@ -74,6 +74,29 @@ lib.defaultStyles = lib.defaultStyles or lib.DefaultStyles or {
         gap = 10,
     },
     defaultGap = 10,
+    sizes = {
+        controlHeight             = 24,
+        buttonHeight              = 24,
+        dialogButtonHeight        = 24,
+        dialogButtonWidth         = 90,
+        inputHeight               = 24,
+        dropdownHeight            = 24,
+        dropdownItemHeight        = 24,
+        stepperHeight             = 24,
+        toggleHeight              = 24,
+        toggleWidth               = 52,
+        checkboxSize              = 24,
+        iconButtonSize            = 24,
+        colorSwatchSize           = 24,
+        sliderHorizontalThickness = 16,
+        sliderVerticalThickness   = 14,
+        accordionHeaderHeight     = 24,
+    },
+    fontSizes = {
+        header    = 24,
+        label     = 18,
+        paragraph = 14,
+    },
 }
 lib.DefaultStyles = lib.defaultStyles
 

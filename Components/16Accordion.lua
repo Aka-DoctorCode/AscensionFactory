@@ -47,7 +47,8 @@ function Context:createAccordion(options)
     local parent = options.parent
     local isFluid = (options.fluidWidth ~= false)
     local width = options.width or (isFluid and (parent:GetWidth() > 20 and parent:GetWidth() - 20 or 300) or 300)
-    local headerHeight = options.headerHeight or 28
+    local sizes = styles.sizes or {}
+    local headerHeight = options.headerHeight or sizes.accordionHeaderHeight or sizes.controlHeight or 24
     local contentPadding = options.contentPadding or 10
     local titleText = options.title or options.text or ""
     local initialExpanded = options.expanded or options.initialExpanded or false
@@ -118,7 +119,7 @@ function Context:createAccordion(options)
         name = options.name .. "_Title",
         parent = header,
         text = titleText,
-        fontSize = options.titleFontSize or 15,
+        fontSize = options.titleFontSize,
         point = "LEFT",
         relativeTo = arrow,
         relativePoint = "RIGHT",
@@ -134,7 +135,7 @@ function Context:createAccordion(options)
             name = options.name .. "_Subtitle",
             parent = header,
             text = options.subtitle,
-            fontSize = 12,
+            fontSize = options.subtitleFontSize or (styles.fontSizes and styles.fontSizes.paragraph),
             point = "RIGHT",
             relativeTo = header,
             relativePoint = "RIGHT",

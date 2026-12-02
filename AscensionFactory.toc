@@ -1,10 +1,10 @@
-## Interface: 120105
+## Interface: 120107
 ## Title: Ascension Factory
 ## Notes: A library of UI/UX components for creating addons.
 ## Author: Aka-DoctorCode
 ## Category: Utility
 ## Version: @project-version@
-## IconTexture: Interface\AddOns\AscensionFactory\Media\AkaDoctorCode.png
+## IconTexture: Interface\AddOns\AscensionFactory\Media\AkaDoctorCode.jpeg
 ## RequiredDeps: AscensionSuit
 ## X-Curse-Project-ID: 1771070
 ## X-WAGO-ID: rN4rzMKD
@@ -13,6 +13,7 @@ Core/Core.lua
 Core/Context.lua
 Core/FrameworkPool.lua
 Core/PositionManager.lua
+Core/ProfileManager.lua
 UX/ClickOutside.lua
 UX/Hoverable.lua
 UX/Closable.lua
@@ -38,6 +39,6 @@ Components/13ContextMenu.lua
 Components/14Toast.lua
 Components/15ColorPicker.lua
 Components/16Accordion.lua
+Components/17ProfileTab.lua
 Core/LayoutBuilder.lua
-Integration/BlizzardOptions.lua
 ExampleUI.lua

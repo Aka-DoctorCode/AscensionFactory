@@ -126,7 +126,10 @@ function Context:getOrCreateColorPickerDialog()
     end
 
     -- Header Title
-    local title = dialog:CreateFontString(nil, "ARTWORK", styles.fonts.label or "GameFontNormal")
+    local title = self:acquireElement("FontString", dialog, {
+        drawLayer = "ARTWORK",
+        fontObject = styles.fonts.label or "GameFontNormal",
+    })
     title:SetPoint("TOPLEFT", dialog, "TOPLEFT", 12, -10)
     title:SetText("COLOR PICKER")
     title:SetTextColor(unpack(styles.colors.primary))
@@ -154,8 +157,7 @@ function Context:getOrCreateColorPickerDialog()
     local previewSectionY = -32
 
     -- CURRENT COLOR BOX (Clickable to Revert)
-    local currentContainer = CreateFrame("Button", nil, dialog)
-    currentContainer:SetSize(40, 22)
+    local currentContainer = self:acquireElement("Button", dialog, { width = 40, height = 22 })
     currentContainer:SetPoint("TOPLEFT", dialog, "TOPLEFT", 12, previewSectionY)
     
     local curBorder = currentContainer:CreateTexture(nil, "BORDER", nil, 1)
@@ -194,14 +196,16 @@ function Context:getOrCreateColorPickerDialog()
     end)
 
     -- Arrow separator
-    local arrowText = dialog:CreateFontString(nil, "ARTWORK", styles.fonts.text or "GameFontHighlight")
+    local arrowText = self:acquireElement("FontString", dialog, {
+        drawLayer = "ARTWORK",
+        fontObject = styles.fonts.text or "GameFontHighlight",
+    })
     arrowText:SetPoint("LEFT", currentContainer, "RIGHT", 6, 0)
     arrowText:SetText(">")
     arrowText:SetTextColor(unpack(styles.colors.steelHighlight or { 0.5, 0.5, 0.5, 1 }))
 
     -- NEW COLOR BOX
-    local newContainer = CreateFrame("Frame", nil, dialog)
-    newContainer:SetSize(40, 22)
+    local newContainer = self:acquireElement("Frame", dialog, { width = 40, height = 22 })
     newContainer:SetPoint("LEFT", arrowText, "RIGHT", 6, 0)
 
     local newBorder = newContainer:CreateTexture(nil, "BORDER", nil, 1)
@@ -218,7 +222,10 @@ function Context:getOrCreateColorPickerDialog()
     dialog.newBoxColor = newColorTex
 
     -- INLINE HEX INPUT FIELD
-    local hexLabel = dialog:CreateFontString(nil, "ARTWORK", styles.fonts.text or "GameFontNormalSmall")
+    local hexLabel = self:acquireElement("FontString", dialog, {
+        drawLayer = "ARTWORK",
+        fontObject = styles.fonts.text or "GameFontNormalSmall",
+    })
     hexLabel:SetPoint("LEFT", newContainer, "RIGHT", 10, 0)
     hexLabel:SetText("HEX #")
     hexLabel:SetTextColor(unpack(styles.colors.primaryHover or styles.colors.primary))
@@ -313,14 +320,20 @@ function Context:getOrCreateColorPickerDialog()
     for idx, ch in ipairs(channels) do
     local rowY = slidersStartY - ((idx - 1) * sliderSpacingY)
 
-    local channelLabel = dialog:CreateFontString(nil, "ARTWORK", styles.fonts.label or "GameFontNormalSmall")
+    local channelLabel = self:acquireElement("FontString", dialog, {
+        drawLayer = "ARTWORK",
+        fontObject = styles.fonts.label or "GameFontNormalSmall",
+    })
     channelLabel:SetPoint("TOPLEFT", dialog, "TOPLEFT", 12, rowY)
     channelLabel:SetText(ch.label)
     channelLabel:SetTextColor(unpack(ch.color))
     channelLabel:SetWidth(18)
     channelLabel:SetJustifyH("LEFT")
 
-    local valLabel = dialog:CreateFontString(nil, "ARTWORK", styles.fonts.text or "GameFontHighlightSmall")
+    local valLabel = self:acquireElement("FontString", dialog, {
+        drawLayer = "ARTWORK",
+        fontObject = styles.fonts.text or "GameFontHighlightSmall",
+    })
     valLabel:SetPoint("TOPRIGHT", dialog, "TOPRIGHT", -12, rowY)
     valLabel:SetText(tostring(ch.max))
     valLabel:SetTextColor(unpack(styles.colors.white))
@@ -366,7 +379,10 @@ end
 
 
     -- 3.4 RECENT COLORS HISTORY ROW (8 Slots)
-    local recentHeader = dialog:CreateFontString(nil, "ARTWORK", styles.fonts.text or "GameFontHighlightSmall")
+    local recentHeader = self:acquireElement("FontString", dialog, {
+        drawLayer = "ARTWORK",
+        fontObject = styles.fonts.text or "GameFontHighlightSmall",
+    })
     recentHeader:SetPoint("TOPLEFT", dialog, "TOPLEFT", 12, -145)
     recentHeader:SetText("RECENT")
     recentHeader:SetTextColor(unpack(styles.colors.steelHighlight or { 0.6, 0.6, 0.6, 1 }))
@@ -380,8 +396,7 @@ end
     local swatchStartX = math.floor((dialogWidth - totalSwatchesWidth) / 2)
 
     for i = 1, 8 do
-        local slotBtn = CreateFrame("Button", nil, dialog)
-        slotBtn:SetSize(slotWidth, slotHeight)
+        local slotBtn = self:acquireElement("Button", dialog, { width = slotWidth, height = slotHeight })
         slotBtn:SetPoint("TOPLEFT", dialog, "TOPLEFT", swatchStartX + ((i - 1) * (slotWidth + slotSpacing)), -162)
 
         local slotBorder = slotBtn:CreateTexture(nil, "BORDER", nil, 1)
@@ -592,7 +607,8 @@ function Context:createColorPicker(options)
     local parent = options.parent
     local text = options.text or ""
     local hasAlpha = options.hasAlpha ~= false
-    local swatchSize = options.swatchSize or options.boxSize or options.size or 24
+    local sizes = styles.sizes or {}
+    local swatchSize = options.swatchSize or options.boxSize or options.size or sizes.colorSwatchSize or sizes.controlHeight or 24
     local rowHeight = options.height or swatchSize
     local isFlexRow = options.flexRow or false
 
@@ -655,7 +671,7 @@ function Context:createColorPicker(options)
     colorPicker.swatchTrack = swatchTrack
 
     -- Create the 24x24 square swatch button element inside the colorPicker if missing
-    local swatchButton = colorPicker.swatchButton or CreateFrame("Button", options.name .. "SwatchButton", colorPicker)
+    local swatchButton = colorPicker.swatchButton or self:acquireElement("Button", colorPicker, { name = options.name .. "SwatchButton" })
     swatchButton:SetSize(swatchSize, swatchSize)
     swatchButton:ClearAllPoints()
     swatchButton:SetAllPoints(swatchBorder)
@@ -734,8 +750,11 @@ function Context:createColorPicker(options)
         end
     end
 
+    local isReadOnly = options.readOnly == true
+    colorPicker.readOnly = isReadOnly
+
     local function openDialog()
-        if not colorPicker:IsEnabled() then return end
+        if isReadOnly or not colorPicker:IsEnabled() then return end
         local dialog = uiContext:getOrCreateColorPickerDialog()
         dialog:openForTarget(colorPicker)
     end

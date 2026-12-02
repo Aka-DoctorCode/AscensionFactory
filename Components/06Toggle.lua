@@ -38,8 +38,9 @@ function Context:createToggle(options)
     assert(options.tooltip ~= nil, "options.tooltip is required (pass false, string, table or function)")
     local styles = self.styles
     local parent = options.parent
-    local height = options.height or 24
-    local width = options.width or 52
+    local sizes = styles.sizes or {}
+    local height = options.height or sizes.toggleHeight or sizes.controlHeight or 24
+    local width = options.width or sizes.toggleWidth or 52
     local padding = options.padding or 2
     
     -- Base mechanical interaction layer acquisition.
